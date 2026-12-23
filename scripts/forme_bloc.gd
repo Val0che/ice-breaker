@@ -59,6 +59,12 @@ func _init(taille: Vector3, nombre: int, hasard: RandomNumberGenerator) -> void:
 		morceaux.append(m)
 
 
+## Remet tous les morceaux en place, pour resservir.
+func reparer() -> void:
+	for m: Morceau in morceaux:
+		m.present = true
+
+
 ## Premier point de glace touché par un rayon. Renvoie {} si on passe à côté.
 func toucher(origine: Vector3, direction: Vector3) -> Dictionary:
 	var mieux: float = INF

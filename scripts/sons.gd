@@ -12,6 +12,9 @@ const GAMME: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 @export var piece: AudioStream
 @export var souffle: AudioStream
 @export var arrivee: AudioStream
+@export var objectif: AudioStream
+@export var gagne: AudioStream
+@export var perdu: AudioStream
 @export var vent: AudioStream
 
 var _lecteurs: Array[AudioStreamPlayer] = []
@@ -32,13 +35,13 @@ func _ready() -> void:
 	fond.play()
 
 
-## Le coup monte dans les aigus à mesure que le bloc est près de casser.
-func coup(usure: float, est_critique: bool) -> void:
+## Le coup monte dans les aigus à mesure que le bloc est près de casser. Un petit bloc sonne plus aigu.
+func coup(usure: float, est_critique: bool, ampleur: float) -> void:
 	var i: int = randi() % coups.size()
 	if i == _dernier_coup:
 		i = (i + 1) % coups.size()
 	_dernier_coup = i
-	_jouer(coups[i], -3.0, lerpf(0.86, 1.28, usure) * randf_range(0.97, 1.03))
+	_jouer(coups[i], -3.0, lerpf(0.86, 1.28, usure) * _hauteur(ampleur) * randf_range(0.97, 1.03))
 	if est_critique:
 		_jouer(critique, -1.0, randf_range(0.97, 1.03))
 
@@ -47,8 +50,8 @@ func morceau() -> void:
 	_jouer(morceaux.pick_random(), -7.0, randf_range(0.88, 1.15))
 
 
-func casse() -> void:
-	_jouer(casses.pick_random(), 0.0, randf_range(0.94, 1.05))
+func casse(ampleur: float) -> void:
+	_jouer(casses.pick_random(), lerpf(-9.0, 0.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.94, 1.05))
 
 
 func piece_tinte() -> void:
@@ -69,8 +72,20 @@ func souffle_piolet() -> void:
 	_jouer(souffle, -16.0, randf_range(0.9, 1.2))
 
 
-func arrivee_bloc() -> void:
-	_jouer(arrivee, -3.0, randf_range(0.95, 1.05))
+func arrivee_bloc(ampleur: float) -> void:
+	_jouer(arrivee, lerpf(-16.0, -4.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.95, 1.05))
+
+
+func objectif_atteint(double: bool) -> void:
+	_jouer(objectif, -5.0, 1.335 if double else 1.0)
+
+
+func fin(est_gagnee: bool) -> void:
+	_jouer(gagne if est_gagnee else perdu, -4.0, 1.0)
+
+
+func _hauteur(ampleur: float) -> float:
+	return lerpf(1.35, 1.0, clampf(ampleur, 0.3, 1.2))
 
 
 func _jouer(son: AudioStream, volume: float, hauteur: float) -> void:

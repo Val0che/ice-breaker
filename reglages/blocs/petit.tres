@@ -4,10 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-vie = 12
-pieces = 17
-taille = Vector3(1.6, 1.7, 1.4)
-morceaux = 26
-part_avant_casse = 0.42
+chance = 44.0
+vie = 2
+pieces = 2
+taille = Vector3(0.85, 0.85, 0.8)
+morceaux = 10
+part_avant_casse = 0.4
 couleur = Color(0.2, 0.6, 0.92, 1)
 opacite = 0.55

@@ -1,9 +1,15 @@
 class_name Decor
 extends Node3D
-## Le lieu : les congères autour du lac gelé, et la flamme de la lanterne qui vacille.
+## Le lieu : les congères autour du lac gelé, et la flamme de la lanterne, qui faiblit avec l'énergie.
 
 @export var matiere_neige: Material
+## Demi-largeur et demi-profondeur de la glace, en mètres.
+@export var lac: Vector2 = Vector2(3.9, 2.9)
 
+## 1 = pleine énergie, la lanterne brûle fort. 0 = elle s'éteint presque.
+var chaleur: float = 1.0
+
+var _chaleur_douce: float = 1.0
 var _bruit := FastNoiseLite.new()
 
 @onready var _lampe: OmniLight3D = $Lanterne/Lampe
@@ -18,11 +24,14 @@ func _ready() -> void:
 	_former_congeres()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var t: float = Time.get_ticks_msec() * 0.001
 	var v: float = 1.0 + _bruit.get_noise_1d(t * 22.0) * 0.16 + _bruit.get_noise_1d(t * 6.0 + 50.0) * 0.12
-	_lampe.light_energy = _energie * v
-	_flamme.scale = Vector3(1.0, v, 1.0)
+	_chaleur_douce = lerpf(_chaleur_douce, chaleur, 1.0 - exp(-delta * 4.0))
+	var vive: float = lerpf(0.3, 1.0, smoothstep(0.0, 0.6, _chaleur_douce))
+	_lampe.light_energy = _energie * v * vive
+	_flamme.scale = Vector3(1.0, v, 1.0) * lerpf(0.5, 1.0, vive)
+	RenderingServer.global_shader_parameter_set("chaleur_lampe", vive)
 
 
 func _former_congeres() -> void:
@@ -51,7 +60,7 @@ func _former_congeres() -> void:
 
 ## Plat au milieu (la glace du lac), puis la neige monte vers les bords.
 func _hauteur(x: float, z: float) -> float:
-	var d: float = Vector2(x / 2.5, (z - 0.1) / 1.75).length() + _bruit.get_noise_2d(x, z) * 0.55
+	var d: float = Vector2(x / lac.x, (z - 0.1) / lac.y).length() + _bruit.get_noise_2d(x, z) * 0.55
 	var bord: float = smoothstep(0.95, 1.9, d)
 	var colline: float = maxf(d - 2.0, 0.0) * (0.3 + 0.25 * _bruit.get_noise_2d(x * 0.4 + 40.0, z * 0.4))
 	return -0.12 + bord * (0.34 + 0.22 * _bruit.get_noise_2d(x * 1.6, z * 1.6 + 20.0)) + colline * 0.75

@@ -9,8 +9,7 @@ signal casse(centre: Vector3)
 
 const HAUTEUR_CHUTE: float = 5.5
 
-@export var reglages: ReglagesBloc
-
+var reglages: ReglagesBloc
 var vie: int = 0
 var actif: bool = false
 
@@ -19,28 +18,38 @@ var _degats: PackedFloat32Array
 var _degats_affiches: PackedFloat32Array
 var _pieces: Array[Dictionary] = []
 var _hasard := RandomNumberGenerator.new()
+var _matiere: ShaderMaterial
 var _impact := Vector4.ZERO
 var _penche := Vector3.ZERO
 var _vitesse_penche := Vector3.ZERO
 var _ecrase: float = 0.0
 var _vitesse_ecrase: float = 0.0
+var _sol := Vector3.ZERO
+var _cap := Basis.IDENTITY
+var _retard: float = 0.0
 var _chute: float = 0.0
 var _vitesse_chute: float = 0.0
 var _chaleur: float = 0.0
 
 @onready var _glace: MeshInstance3D = $Glace
 @onready var _rendu_pieces: MultiMeshInstance3D = $Pieces
-@onready var _matiere: ShaderMaterial = _glace.material_override
 
 
 func _ready() -> void:
 	_hasard.randomize()
+	# Chaque bloc a ses propres fissures, donc sa propre copie de la matière.
+	_matiere = _glace.material_override.duplicate()
+	_glace.material_override = _matiere
+	visible = false
 
 
-## Fabrique un bloc tout neuf et le laisse tomber du ciel.
-func nouveau() -> void:
+## Reçoit une forme entière et tombe du ciel sur « sol », après « retard » secondes.
+func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, retard: float) -> void:
+	reglages = taille
 	vie = reglages.vie
-	_forme = FormeBloc.new(reglages.taille, reglages.morceaux, _hasard)
+	_forme = forme
+	_sol = sol
+	_cap = Basis(Vector3.UP, cap)
 	_degats.resize(_forme.morceaux.size())
 	_degats.fill(0.0)
 	_degats_affiches = _degats.duplicate()
@@ -63,36 +72,81 @@ func nouveau() -> void:
 	_vitesse_ecrase = 0.0
 	_chute = HAUTEUR_CHUTE
 	_vitesse_chute = -3.0
+	_retard = retard
 	_envoyer_graines()
-	visible = true
+	visible = retard <= 0.0
 	_animer(0.0)
 
 
-## Où le rayon de la souris touche la glace. Si on vise à côté, on ramène le coup sur le bloc.
+## Enlève le bloc sans rien casser, et rend sa forme pour qu'elle resserve.
+func retirer() -> FormeBloc:
+	var rendue: FormeBloc = _forme
+	_forme = null
+	actif = false
+	visible = false
+	_retard = 0.0
+	return rendue
+
+
+## Vrai quand la place est vide et qu'aucun bloc n'est en train d'arriver.
+func casse_fini() -> bool:
+	return not visible and _retard <= 0.0
+
+
+func pieces_restantes() -> int:
+	var n: int = 0
+	for p: Dictionary in _pieces:
+		if _forme.morceaux[p["morceau"]].present:
+			n += 1
+	return n
+
+
+## Distance entre le regard et les bords du bloc, en gros. Négatif : on passe à travers.
+func ecart(origine: Vector3, direction: Vector3) -> float:
+	var centre: Vector3 = global_position + Vector3.UP * reglages.taille.y * 0.5
+	return (centre - origine).cross(direction).length() - reglages.taille.y * 0.5
+
+
+## x, z, rayon au sol, et présence de 0 (en l'air ou cassé) à 1 (posé).
+func ombre() -> Vector4:
+	var presence: float = (1.0 - _chute / HAUTEUR_CHUTE) if visible else 0.0
+	return Vector4(global_position.x, global_position.z, reglages.taille.x * 0.5 if reglages != null else 0.0, presence)
+
+
+## Où le rayon de la souris touche la glace. Renvoie {} si on passe à côté.
 func viser(origine: Vector3, direction: Vector3) -> Dictionary:
-	if _forme == null or not visible:
-		return {}
+	var vers_local: Transform3D = global_transform.affine_inverse()
+	return _en_monde(_forme.toucher(vers_local * origine, (vers_local.basis * direction).normalized()))
+
+
+## À côté du bloc, ou dans un trou : on glisse vers le morceau debout le plus proche.
+func viser_au_plus_pres(origine: Vector3, direction: Vector3) -> Dictionary:
 	var vers_local: Transform3D = global_transform.affine_inverse()
 	var o: Vector3 = vers_local * origine
 	var d: Vector3 = (vers_local.basis * direction).normalized()
-	var r: Dictionary = _forme.toucher(o, d)
-	if r.is_empty():
-		# À côté du bloc, ou dans un trou : on glisse vers le morceau debout le plus proche.
-		var proche := Vector3.ZERO
-		var record: float = INF
-		for m: FormeBloc.Morceau in _forme.morceaux:
-			var ecart: float = (m.centre - o).cross(d).length()
-			if m.present and ecart < record:
-				record = ecart
-				proche = m.centre
-		var vers_morceau: Vector3 = (proche - o).normalized()
-		for essai: int in range(1, 11):
-			r = _forme.toucher(o, d.slerp(vers_morceau, essai / 10.0))
-			if not r.is_empty():
-				break
-	if not r.is_empty():
-		return {"point": global_transform * (r["point"] as Vector3), "normale": (global_basis * (r["normale"] as Vector3)).normalized()}
+	var proche := Vector3.ZERO
+	var record: float = INF
+	for m: FormeBloc.Morceau in _forme.morceaux:
+		var distance: float = (m.centre - o).cross(d).length()
+		if m.present and distance < record:
+			record = distance
+			proche = m.centre
+	var vers_morceau: Vector3 = (proche - o).normalized()
+	for essai: int in range(1, 11):
+		var r: Dictionary = _forme.toucher(o, d.slerp(vers_morceau, essai / 10.0))
+		if not r.is_empty():
+			return _en_monde(r)
 	return {}
+
+
+func _en_monde(r: Dictionary) -> Dictionary:
+	if r.is_empty():
+		return {}
+	return {
+		"bloc": self,
+		"point": global_transform * (r["point"] as Vector3),
+		"normale": (global_basis * (r["normale"] as Vector3)).normalized(),
+	}
 
 
 ## Encaisse un coup. Renvoie vrai si le bloc vient de casser.
@@ -121,7 +175,10 @@ func usure() -> float:
 
 
 func _process(delta: float) -> void:
-	if visible:
+	if _retard > 0.0:
+		_retard -= delta
+		visible = _retard <= 0.0
+	elif visible:
 		_animer(delta)
 
 
@@ -145,15 +202,19 @@ func _animer(delta: float) -> void:
 		_penche += _vitesse_penche * pas
 		_vitesse_ecrase += (-_ecrase * 620.0 - _vitesse_ecrase * 18.0) * pas
 		_ecrase += _vitesse_ecrase * pas
-	position.y = _chute
-	basis = Basis.from_euler(_penche).scaled(Vector3(1.0 - _ecrase * 0.5, 1.0 + _ecrase, 1.0 - _ecrase * 0.5))
+	position = _sol + Vector3.UP * _chute
+	basis = (Basis.from_euler(_penche) * _cap).scaled(Vector3(1.0 - _ecrase * 0.5, 1.0 + _ecrase, 1.0 - _ecrase * 0.5))
 	_impact.w *= exp(-delta * 9.0)
 	_chaleur = lerpf(_chaleur, smoothstep(0.55, 1.0, usure()), 1.0 - exp(-delta * 8.0))
 	_matiere.set_shader_parameter("impact", _impact)
 	_matiere.set_shader_parameter("rouge", _chaleur * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.012)))
+	var change: bool = false
 	for i: int in _degats.size():
-		_degats_affiches[i] = lerpf(_degats_affiches[i], _degats[i], 1.0 - exp(-delta * 22.0))
-	_envoyer_graines()
+		if absf(_degats_affiches[i] - _degats[i]) > 0.002:
+			_degats_affiches[i] = lerpf(_degats_affiches[i], _degats[i], 1.0 - exp(-delta * 22.0))
+			change = true
+	if change:
+		_envoyer_graines()
 
 
 func _envoyer_graines() -> void:
@@ -205,6 +266,7 @@ func _perdre_morceaux(ici: Vector3, usure_actuelle: float) -> void:
 		change = true
 	if change:
 		_glace.mesh = _forme.maillage_debout()
+		_envoyer_graines()
 
 
 func _detacher(i: int, final: bool) -> void:
@@ -242,7 +304,7 @@ func _cacher_pieces() -> void:
 		return _forme.morceaux[a].centre.distance_to(coeur) < _forme.morceaux[b].centre.distance_to(coeur))
 	for k: int in reglages.pieces:
 		var i: int = ordre[k % ceili(ordre.size() * 0.75)]
-		var ecart := Vector3(_hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1)) * 0.07
+		var ecart := Vector3(_hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1)) * 0.07 * reglages.ampleur()
 		var b := Basis.from_euler(Vector3(_hasard.randf_range(0.7, 2.4), _hasard.randf_range(0, TAU), _hasard.randf_range(-0.8, 0.8)))
 		var place := Transform3D(b, _forme.morceaux[i].centre * 0.94 + Vector3(0, 0.05, 0) + ecart)
 		_pieces.append({"morceau": i, "place": place})

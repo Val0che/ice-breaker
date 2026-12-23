@@ -1,7 +1,8 @@
 shader_type spatial;
-// Le lac gelé : glace sombre, veines claires, neige soufflée et lueur sous le bloc.
+// Le lac gelé : glace sombre, veines claires, neige soufflée et lueur sous les blocs.
 
 uniform sampler2D bruit : repeat_enable, filter_linear_mipmap;
+uniform vec4 blocs[12]; // x, z, rayon, présence
 varying vec3 monde;
 
 void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -19,10 +20,16 @@ void fragment() {
 	float v = veine(p * 0.055 + 0.2) * 0.55 + veine(p * 0.12 + 0.6) * 0.3;
 	vec3 glace = mix(vec3(0.02, 0.065, 0.11), vec3(0.05, 0.16, 0.25), fin) + v * vec3(0.1, 0.22, 0.32);
 	// Ombre douce et lumière bleue qui traverse le bloc.
-	float r = length((p - vec2(0.12, -0.1)) * vec2(1.0, 1.15));
-	float ombre = smoothstep(0.75, 1.25, r + (fin - 0.5) * 0.15);
-	vec2 q = p - vec2(1.15, -0.35);
-	float caustique = exp(-dot(q * vec2(0.9, 1.5), q * vec2(0.9, 1.5)) * 1.5);
+	float ombre = 1.0;
+	float caustique = 0.0;
+	for (int i = 0; i < 12; i++) {
+		float r = blocs[i].z;
+		if (blocs[i].w <= 0.0) { continue; }
+		vec2 q = p - blocs[i].xy;
+		ombre *= mix(1.0, smoothstep(r * 0.85, r * 1.5, length(q * vec2(1.0, 1.15)) + (fin - 0.5) * 0.15), blocs[i].w);
+		q = (q - vec2(1.3, -0.3) * r) * vec2(0.9, 1.5);
+		caustique += exp(-dot(q, q) / (r * r)) * blocs[i].w * r;
+	}
 	caustique *= 0.35 + 1.4 * veine(p * 0.23 + 0.1) + 0.8 * smoothstep(0.5, 0.7, texture(bruit, p * 0.6).r);
 	ALBEDO = mix(glace, vec3(0.62, 0.7, 0.82), neige * 0.55) * mix(0.3, 1.0, ombre);
 	ROUGHNESS = mix(0.2 + fin * 0.2, 0.9, neige);

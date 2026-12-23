@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesBloc" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_bloc.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chance = 36.0
+vie = 5
+pieces = 6
+taille = Vector3(1.2, 1.25, 1.1)
+morceaux = 16
+part_avant_casse = 0.42
+couleur = Color(0.2, 0.6, 0.92, 1)
+opacite = 0.55

@@ -62,7 +62,9 @@ func poudre(point: Vector3, normale: Vector3, force: float) -> void:
 	p.restart()
 
 
-func anneau() -> void:
+func anneau(point: Vector3, taille: float) -> void:
+	_anneau.global_position = point + Vector3.UP * 0.12
+	_anneau.scale = Vector3.ONE * taille
 	_anneau.restart()
 
 

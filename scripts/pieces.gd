@@ -5,7 +5,7 @@ extends Node3D
 signal piece_tinte(point: Vector3)
 signal piece_rangee(rang: int)
 
-const NOMBRE: int = 90
+const NOMBRE: int = 160
 const TAS_MAX: int = 170
 const RAYON_CAISSE: float = 0.3
 
@@ -48,6 +48,8 @@ func jaillir(positions: PackedVector3Array, origine: Vector3, force: float) -> v
 	for p: Vector3 in positions:
 		var i: int = _suivante
 		_suivante = (_suivante + 1) % NOMBRE
+		if _age[i] >= 0.0:
+			_ranger(i)  # plus de place en vol : celle-ci file tout de suite dans la caisse
 		var sens := Vector3(p.x - origine.x, 0.0, p.z - origine.z) * 1.4 + Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.2, 0.9))
 		_pos[i] = p
 		_vit[i] = sens * force + Vector3.UP * randf_range(3.2, 5.6) * sqrt(force)
@@ -55,6 +57,20 @@ func jaillir(positions: PackedVector3Array, origine: Vector3, force: float) -> v
 		_tour[i] = randf_range(9, 20) * (1.0 if randf() < 0.5 else -1.0)
 		_age[i] = 0.0
 		_attente[i] = randf_range(0.75, 1.35)
+
+
+## Combien de pièces ne sont pas encore dans la caisse.
+func en_vol() -> int:
+	var n: int = 0
+	for a: float in _age:
+		if a >= 0.0:
+			n += 1
+	return n
+
+
+func vider_caisse() -> void:
+	_dans_le_tas = 0
+	_tas.multimesh.visible_instance_count = 0
 
 
 func _process(delta: float) -> void:

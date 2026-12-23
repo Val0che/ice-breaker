@@ -135,11 +135,11 @@ void fragment() {
 	// Lumière qui se diffuse dans la masse.
 	vec3 monde = (MODEL_MATRIX * vec4(local, 1.0)).xyz;
 	vec3 vl = LAMPE - monde;
-	float chaud = 1.6 / (0.7 + dot(vl, vl));
+	float chaud = 1.6 * chaleur_lampe / (0.7 + dot(vl, vl) * 0.35);
 	float masse = 1.0 - exp(-epais * (0.35 + opacite * 0.5));
 	float or_visible = 1.0 - 0.8 * smoothstep(0.12, 0.5, fond.r - fond.b);
 	vue += or_visible * masse * couleur * (0.26 + 0.42 * smoothstep(0.0, 1.6, local.y));
-	vue += masse * COULEUR_LAMPE * chaud * 0.34;
+	vue += masse * COULEUR_LAMPE * chaud * 0.5;
 	vec3 blanc = givre(n, monde);
 	vue = mix(vue, blanc * 0.95, clamp(voile, 0.0, 0.6));
 	vue += lueur;
