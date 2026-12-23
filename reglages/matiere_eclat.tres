@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/eclat.gdshader" id="1"]
+[ext_resource type="Texture3D" path="res://reglages/bruit.tres" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/bruit = ExtResource("2")

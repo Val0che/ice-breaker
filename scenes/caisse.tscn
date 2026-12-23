@@ -1,0 +1,170 @@
+[gd_scene load_steps=23 format=3]
+
+[sub_resource type="FastNoiseLite" id="n"]
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="t"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("n")
+
+[sub_resource type="StandardMaterial3D" id="bois"]
+albedo_color = Color(0.42, 0.24, 0.13, 1)
+roughness = 0.75
+normal_enabled = true
+normal_texture = SubResource("t")
+uv1_scale = Vector3(4, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="bois2"]
+albedo_color = Color(0.34, 0.185, 0.1, 1)
+roughness = 0.8
+normal_enabled = true
+normal_texture = SubResource("t")
+uv1_scale = Vector3(3, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="fer"]
+albedo_color = Color(0.13, 0.15, 0.19, 1)
+metallic = 0.6
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="p0"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p1"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p2"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p3"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p4"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p5"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p6"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p7"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p8"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p9"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p10"]
+size = Vector3(0.84, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="p11"]
+size = Vector3(0.045, 0.12, 0.7)
+
+[sub_resource type="BoxMesh" id="p12"]
+size = Vector3(0.075, 0.45, 0.075)
+
+[sub_resource type="BoxMesh" id="p13"]
+size = Vector3(0.075, 0.45, 0.075)
+
+[sub_resource type="BoxMesh" id="p14"]
+size = Vector3(0.075, 0.45, 0.075)
+
+[sub_resource type="BoxMesh" id="p15"]
+size = Vector3(0.075, 0.45, 0.075)
+
+[sub_resource type="BoxMesh" id="p16"]
+size = Vector3(0.8, 0.03, 0.72)
+
+[node name="Caisse" type="Node3D"]
+
+[node name="LongA0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.37)
+material_override = SubResource("bois")
+mesh = SubResource("p0")
+
+[node name="CourtA0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.075, 0)
+material_override = SubResource("bois2")
+mesh = SubResource("p1")
+
+[node name="LongB0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.37)
+material_override = SubResource("bois")
+mesh = SubResource("p2")
+
+[node name="CourtB0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.075, 0)
+material_override = SubResource("bois2")
+mesh = SubResource("p3")
+
+[node name="LongA1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21000000000000002, 0.37)
+material_override = SubResource("bois2")
+mesh = SubResource("p4")
+
+[node name="CourtA1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.21000000000000002, 0)
+material_override = SubResource("bois")
+mesh = SubResource("p5")
+
+[node name="LongB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21000000000000002, -0.37)
+material_override = SubResource("bois2")
+mesh = SubResource("p6")
+
+[node name="CourtB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.21000000000000002, 0)
+material_override = SubResource("bois")
+mesh = SubResource("p7")
+
+[node name="LongA2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34500000000000003, 0.37)
+material_override = SubResource("bois")
+mesh = SubResource("p8")
+
+[node name="CourtA2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.34500000000000003, 0)
+material_override = SubResource("bois2")
+mesh = SubResource("p9")
+
+[node name="LongB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34500000000000003, -0.37)
+material_override = SubResource("bois")
+mesh = SubResource("p10")
+
+[node name="CourtB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.34500000000000003, 0)
+material_override = SubResource("bois2")
+mesh = SubResource("p11")
+
+[node name="Coin22" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.225, 0.375)
+material_override = SubResource("fer")
+mesh = SubResource("p12")
+
+[node name="Coin20" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.225, -0.375)
+material_override = SubResource("fer")
+mesh = SubResource("p13")
+
+[node name="Coin02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.225, 0.375)
+material_override = SubResource("fer")
+mesh = SubResource("p14")
+
+[node name="Coin00" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.225, -0.375)
+material_override = SubResource("fer")
+mesh = SubResource("p15")
+
+[node name="Fond" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+material_override = SubResource("bois2")
+mesh = SubResource("p16")
