@@ -21,11 +21,11 @@ func preparer() -> void:
 	pieces = 0
 
 
-## Un coup vient de toucher la glace. Le premier lance la manche, et le froid avec.
-func coup_porte() -> void:
+## Un coup vient de porter, sur un bloc ou par terre. Le premier lance la manche, et le froid avec.
+func coup_porte(au_sol: bool = false) -> void:
 	if etat == Etat.ATTENTE:
 		etat = Etat.EN_COURS
-	_perdre(reglages.cout_coup)
+	_perdre(reglages.cout_sol if au_sol else reglages.cout_coup)
 
 
 func piece_gagnee() -> void:

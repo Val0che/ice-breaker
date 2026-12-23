@@ -130,6 +130,7 @@ rings = 3
 [node name="Decor" type="Node3D"]
 script = ExtResource("1")
 matiere_neige = SubResource("neige")
+matiere_lac = ExtResource("2")
 
 [node name="Ciel" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

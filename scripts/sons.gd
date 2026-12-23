@@ -46,6 +46,14 @@ func coup(usure: float, est_critique: bool, ampleur: float) -> void:
 		_jouer(critique, -1.0, randf_range(0.97, 1.03))
 
 
+## Par terre, le son est plus sourd : la glace du lac est épaisse, et la neige étouffe tout.
+func coup_sol(neige: bool) -> void:
+	if neige:
+		_jouer(arrivee, -17.0, randf_range(1.5, 1.7))
+	else:
+		_jouer(coups.pick_random(), -6.0, randf_range(0.66, 0.74))
+
+
 func morceau() -> void:
 	_jouer(morceaux.pick_random(), -7.0, randf_range(0.88, 1.15))
 

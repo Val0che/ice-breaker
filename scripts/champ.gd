@@ -3,7 +3,7 @@ extends Node3D
 ## Le lac couvert de blocs : il choisit leur taille, les fait tomber, et trouve celui qu'on vise.
 
 const SCENE_BLOC: PackedScene = preload("res://scenes/bloc.tscn")
-const AIMANT: float = 0.35  ## On peut viser à côté d'un bloc d'autant de mètres.
+const AIMANT: float = 0.15  ## On peut viser à côté d'un bloc d'autant de mètres.
 const GROS: int = 2
 
 @export var manche: ReglagesManche

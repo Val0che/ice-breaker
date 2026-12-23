@@ -7,6 +7,8 @@ const ATTENTE_RESULTAT_MAX: float = 4.0  ## Au cas où une pièce traînerait en
 
 var _bouton_tenu: bool = false
 var _coup_en_attente: bool = false
+var _clic_au_sol: bool = false
+var _frappe_un_bloc: bool = false
 var _souris := Vector2.ZERO
 var _fin_ralenti: int = 0
 var _fin_arret: int = 0
@@ -62,6 +64,7 @@ func _appuyer(enfonce: bool) -> void:
 	_bouton_tenu = enfonce
 	if enfonce:
 		_coup_en_attente = true
+		_clic_au_sol = not _viser().has("bloc")
 
 
 func _notification(what: int) -> void:
@@ -76,10 +79,19 @@ func _process(delta: float) -> void:
 		_coup_en_attente = false
 		_affichage.cacher_bloc_vise()
 	else:
-		_piolet.viser(visee["point"], (visee["bloc"] as Bloc).dehors(visee["point"]))
-		_montrer_bloc_vise(visee["bloc"])
-		if (_bouton_tenu or _coup_en_attente) and _piolet.frapper():
+		var sur_bloc: bool = visee.has("bloc")
+		if sur_bloc:
+			_piolet.viser(visee["point"], (visee["bloc"] as Bloc).dehors(visee["point"]))
+			_montrer_bloc_vise(visee["bloc"])
+		else:
+			_piolet.viser(visee["point"], visee["normale"], Piolet.PENTE_SOL)
+			_affichage.cacher_bloc_vise()
+			# Par terre, un clic donne un seul coup. Sinon, garder le bouton enfoncé
+			# viderait l'énergie dans le vide dès qu'un bloc casse.
+			_coup_en_attente = _coup_en_attente and _clic_au_sol
+		if (_coup_en_attente or (_bouton_tenu and sur_bloc)) and _piolet.frapper():
 			_coup_en_attente = false
+			_frappe_un_bloc = sur_bloc
 			_sons.souffle_piolet()
 	if _manche.peut_frapper():
 		_affichage.montrer_energie(_manche.energie, _manche.part_energie())
@@ -87,8 +99,12 @@ func _process(delta: float) -> void:
 	_attendre_resultat(delta)
 
 
+## Le bloc sous la souris, sinon le sol.
 func _viser() -> Dictionary:
-	return _champ.viser(_camera.project_ray_origin(_souris), _camera.project_ray_normal(_souris))
+	var origine: Vector3 = _camera.project_ray_origin(_souris)
+	var direction: Vector3 = _camera.project_ray_normal(_souris)
+	var bloc: Dictionary = _champ.viser(origine, direction)
+	return bloc if not bloc.is_empty() else _decor.viser_sol(origine, direction)
 
 
 func _montrer_bloc_vise(bloc: Bloc) -> void:
@@ -98,6 +114,9 @@ func _montrer_bloc_vise(bloc: Bloc) -> void:
 func _sur_impact() -> void:
 	var visee: Dictionary = _viser()
 	if visee.is_empty() or not _manche.peut_frapper():
+		return
+	if not visee.has("bloc"):
+		_taper_le_sol(visee["point"], visee["neige"])
 		return
 	var bloc: Bloc = visee["bloc"]
 	var point: Vector3 = visee["point"]
@@ -115,6 +134,19 @@ func _sur_impact() -> void:
 	_arreter_temps(frappe.arret_impact * force)
 	bloc.encaisser(point, degats, sens)
 	_manche.coup_porte()
+
+
+func _taper_le_sol(point: Vector3, neige: bool) -> void:
+	_sons.coup_sol(neige)
+	_eclats.poudre(point, Vector3.UP, 1.3 if neige else 0.7)
+	if not neige:
+		_eclats.gerbe(point, Vector3.UP, roundi(frappe.eclats_par_coup * 0.6), 0.8)
+		_decor.marquer(point)
+	_camera.secouer(0.25 * frappe.secousse, Vector3(0.0, -0.8, 0.0))
+	_piolet.secouer(0.6)
+	# Si la souris a glissé d'un bloc pendant le geste, ce coup raté est offert.
+	if not _frappe_un_bloc:
+		_manche.coup_porte(true)
 
 
 func _sur_morceau(maillage: ArrayMesh, points: PackedVector3Array, ou: Transform3D, final: bool, bloc: Bloc) -> void:

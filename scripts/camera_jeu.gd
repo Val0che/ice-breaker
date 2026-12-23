@@ -1,6 +1,8 @@
 class_name CameraJeu
 extends Camera3D
-## La caméra : elle tremble aux impacts, encaisse les coups et suit un peu la souris.
+## La caméra : elle se place selon reglages/vue.tres, tremble aux impacts, encaisse les coups et suit un peu la souris.
+
+@export var vue: ReglagesVue
 
 var _tremblement: float = 0.0
 var _recul := Vector3.ZERO
@@ -10,7 +12,7 @@ var _derive := Vector2.ZERO
 var _echelle: float = 1.0
 var _bruit := FastNoiseLite.new()
 
-@onready var _repos: Transform3D = transform
+@onready var _repos: Transform3D = vue.placement()
 @onready var _champ: float = fov
 
 

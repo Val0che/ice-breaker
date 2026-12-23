@@ -7,6 +7,8 @@ extends Resource
 @export_range(5.0, 200.0) var energie: float = 31.0
 ## Énergie dépensée par coup de piolet.
 @export_range(0.0, 10.0) var cout_coup: float = 1.0
+## Énergie dépensée quand on tape par terre. 0 = gratuit.
+@export_range(0.0, 10.0) var cout_sol: float = 1.0
 ## Énergie volée par le froid à chaque seconde, dès le premier coup.
 @export_range(0.0, 5.0) var froid: float = 0.4
 

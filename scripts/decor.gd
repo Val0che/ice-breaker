@@ -1,14 +1,21 @@
 class_name Decor
 extends Node3D
-## Le lieu : les congères autour du lac gelé, et la flamme de la lanterne, qui faiblit avec l'énergie.
+## Le lieu : le sol (lac et congères), les marques qu'on y laisse, et la flamme de la lanterne, qui faiblit avec l'énergie.
+
+const MARQUES: int = 12  ## Autant que dans lac.gdshader.
+const DUREE_MARQUE: float = 6.0
 
 @export var matiere_neige: Material
+@export var matiere_lac: ShaderMaterial
 ## Demi-largeur et demi-profondeur de la glace, en mètres.
 @export var lac: Vector2 = Vector2(5.9, 3.9)
 
 ## 1 = pleine énergie, la lanterne brûle fort. 0 = elle s'éteint presque.
 var chaleur: float = 1.0
 
+## Les derniers coups sur le lac : x, z, force (1 = neuve, 0 = effacée), hasard.
+var _marques: Array[Vector4] = []
+var _marque_suivante: int = 0
 var _chaleur_douce: float = 1.0
 var _bruit := FastNoiseLite.new()
 
@@ -21,6 +28,7 @@ func _ready() -> void:
 	_bruit.seed = 11
 	_bruit.frequency = 0.22
 	_bruit.fractal_octaves = 4
+	_marques.resize(MARQUES)
 	_former_congeres()
 	RenderingServer.global_shader_parameter_set("position_lampe", _lampe.global_position)
 
@@ -33,6 +41,31 @@ func _process(delta: float) -> void:
 	_lampe.light_energy = _energie * v * vive
 	_flamme.scale = Vector3(1.0, v, 1.0) * lerpf(0.5, 1.0, vive)
 	RenderingServer.global_shader_parameter_set("chaleur_lampe", vive)
+	for i: int in MARQUES:
+		_marques[i].z = maxf(_marques[i].z - delta / DUREE_MARQUE, 0.0)
+	matiere_lac.set_shader_parameter("marques", _marques)
+
+
+## Où le regard touche le sol : {"point", "normale", "neige"}, ou {} s'il part trop loin.
+func viser_sol(origine: Vector3, direction: Vector3) -> Dictionary:
+	if direction.y > -0.05:
+		return {}
+	var point := Vector3.ZERO
+	# La neige est bosselée : on corrige la hauteur en quelques essais.
+	var hauteur: float = 0.0
+	for essai: int in 6:
+		point = origine + direction * ((hauteur - origine.y) / direction.y)
+		hauteur = maxf(_hauteur(point.x, point.z), 0.0)
+	if absf(point.x) > 14.0 or point.z < -12.0 or point.z > 8.0:
+		return {}
+	var neige: bool = hauteur > 0.0 or Vector2(point.x / lac.x, point.z / lac.y).length() > 1.05
+	return {"point": point, "normale": Vector3.UP, "neige": neige}
+
+
+## Un éclat en étoile reste un moment dans la glace du lac.
+func marquer(point: Vector3) -> void:
+	_marques[_marque_suivante] = Vector4(point.x, point.z, 1.0, randf())
+	_marque_suivante = (_marque_suivante + 1) % MARQUES
 
 
 func _former_congeres() -> void:

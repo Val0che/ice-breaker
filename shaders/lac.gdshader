@@ -4,6 +4,7 @@ shader_type spatial;
 uniform sampler2D bruit : repeat_enable, filter_linear_mipmap;
 uniform sampler2D fissures : repeat_enable, filter_linear_mipmap;
 uniform vec4 blocs[12]; // x, z, rayon, présence
+uniform vec4 marques[12]; // coups par terre : x, z, force, hasard
 varying vec3 monde;
 
 void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -11,6 +12,18 @@ void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 // Une fissure est la frontière entre deux plaques de glace.
 float veine(vec2 p) {
 	return smoothstep(0.035, 0.0, texture(fissures, p).r);
+}
+
+// L'éclat laissé par le piolet : un point blanc et des fentes en étoile.
+float etoile(vec2 q, float hasard) {
+	float d = length(q);
+	float a = atan(q.y, q.x) / 6.2832 + hasard;
+	float branche = mod(floor(a * 9.0), 9.0);
+	float alea = fract(sin((branche + hasard * 40.0) * 12.99) * 437.5);
+	float cote = abs(fract(a * 9.0) - 0.3 - 0.4 * alea) * d * 0.9;
+	cote += (sin(d * 45.0 + alea * 30.0) * 0.004);
+	float portee = 0.1 + 0.36 * alea * alea;
+	return max(smoothstep(0.1, 0.03, d) * 0.8, smoothstep(0.014, 0.003, cote) * smoothstep(portee, portee * 0.4, d));
 }
 
 void fragment() {
@@ -22,6 +35,13 @@ void fragment() {
 	float v = (veine(tordu * 0.05 + 0.2) * 0.8 + veine(tordu * 0.11 + 0.6) * 0.3) * smoothstep(0.3, 0.65, moyen);
 	vec3 glace = mix(vec3(0.03, 0.085, 0.15), vec3(0.07, 0.19, 0.29), smoothstep(0.3, 0.7, grand));
 	glace += smoothstep(0.5, 0.8, moyen) * vec3(0.02, 0.05, 0.07) + v * vec3(0.12, 0.24, 0.32);
+	float marque = 0.0;
+	for (int i = 0; i < 12; i++) {
+		if (marques[i].z <= 0.0) { continue; }
+		vec2 q = p - marques[i].xy;
+		if (dot(q, q) < 0.3) { marque = max(marque, etoile(q, marques[i].w) * smoothstep(0.0, 0.4, marques[i].z)); }
+	}
+	glace = mix(glace, vec3(0.36, 0.54, 0.66), marque * 0.8);
 	// Un voile de neige soufflée, surtout vers les bords du lac.
 	float bord = length(p / vec2(5.9, 3.9));
 	float fin = texture(bruit, p * 0.5).r;

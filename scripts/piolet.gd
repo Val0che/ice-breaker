@@ -11,6 +11,10 @@ enum Etat { REPOS, DESCENTE, PLANTE, REMONTEE }
 const POINTE := Vector3(0.0, 1.13, -0.6)
 const MAIN := Vector3(0.0, -1.6, 0.14)  ## Là où on tient le manche : tout tourne autour.
 const LEVEE: float = 16.0  ## Angle du piolet levé, en degrés.
+## Combien le manche remonte vers le côté libre : un peu sur un bloc, beaucoup par terre,
+## où il doit passer au-dessus des blocs voisins.
+const PENTE_BLOC: float = 0.45
+const PENTE_SOL: float = 1.1
 const TEMPS_PLANTE: float = 0.05
 
 var _etat: Etat = Etat.REPOS
@@ -31,9 +35,9 @@ func _ready() -> void:
 
 
 ## « dehors » : la direction qui sort du bloc à cet endroit.
-func viser(point: Vector3, dehors: Vector3) -> void:
+func viser(point: Vector3, dehors: Vector3, pente: float = PENTE_BLOC) -> void:
 	_cible = point
-	_pose_voulue = pose_pour(dehors)
+	_pose_voulue = pose_pour(dehors, pente)
 
 
 ## Renvoie vrai si le coup part. Il faut que la cadence soit écoulée.
@@ -95,12 +99,12 @@ func _placer() -> void:
 
 
 ## L'orientation du piolet planté : la tête du côté libre, le manche vers la droite.
-static func pose_pour(dehors: Vector3) -> Quaternion:
+static func pose_pour(dehors: Vector3, pente: float = PENTE_BLOC) -> Quaternion:
 	var libre: Vector3 = (dehors + Vector3(0.0, 0.6, 0.3)).normalized()
 	# Le manche part vers la droite. Cette direction pointe un peu vers le bas pour ne
 	# jamais se confondre avec « libre », sinon le piolet se retournerait d'un coup.
 	var manche := Vector3(1.0, -0.1, 0.25)
 	manche = (manche - libre * manche.dot(libre)).normalized()
-	manche = (manche + libre * 0.45).normalized()
+	manche = (manche + libre * pente).normalized()
 	var z: Vector3 = (libre - manche * libre.dot(manche)).normalized()
 	return Basis((-manche).cross(z), -manche, z).get_rotation_quaternion()
