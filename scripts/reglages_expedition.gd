@@ -20,8 +20,3 @@ extends Resource
 @export_group("Magasin")
 ## Du premier outil au meilleur. Le premier est offert.
 @export var outils: Array[ReglagesOutil] = []
-
-
-## Le prix du bois pour cet outil, arrondi à la dizaine.
-func facture_avec(outil: ReglagesOutil, rang: int = 0) -> int:
-	return roundi(factures[mini(rang, factures.size() - 1)] * outil.prix_du_bois / 10.0) * 10

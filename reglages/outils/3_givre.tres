@@ -8,7 +8,6 @@ id = &"givre"
 nom = "Piolet de givre"
 texte = "Assez fort pour les blocs géants."
 prix = 800
-prix_du_bois = 2.5
 puissance = 20.0
 critique = 0.12
 couleur_tete = Color(0.35, 0.75, 1, 1)

@@ -37,7 +37,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Vue" type="SubViewportContainer" parent="Lignes"]
-custom_minimum_size = Vector2(250, 172)
+custom_minimum_size = Vector2(250, 190)
 layout_mode = 2
 mouse_filter = 2
 stretch = true
@@ -106,14 +106,6 @@ theme_override_font_sizes/font_size = 26
 text = ""
 horizontal_alignment = 1
 modulate = Color(1, 0.79, 0.36, 1)
-
-[node name="Bois" type="Label" parent="Lignes"]
-unique_name_in_owner = true
-modulate = Color(1, 0.62, 0.3, 1)
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
 
 [node name="Bouton" type="Button" parent="Lignes"]
 unique_name_in_owner = true

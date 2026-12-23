@@ -14,7 +14,6 @@ var outil: ReglagesOutil
 @onready var _nom: Label = %Nom
 @onready var _texte: Label = %Texte
 @onready var _puissance: Label = %Puissance
-@onready var _bois: Label = %Bois
 @onready var _bouton: Button = %Bouton
 @onready var _cadre: StyleBoxFlat = get_theme_stylebox("panel").duplicate()
 
@@ -24,12 +23,11 @@ func _ready() -> void:
 	_bouton.pressed.connect(choisi.emit)
 
 
-func montrer(lequel: ReglagesOutil, bois: int) -> void:
+func montrer(lequel: ReglagesOutil) -> void:
 	outil = lequel
 	_modele.habiller(outil)
 	_nom.text = outil.nom
 	_texte.text = outil.texte
-	_bois.text = "Bois du feu : %d $" % bois
 	_puissance.text = "Puissance %d" % roundi(outil.puissance)
 
 

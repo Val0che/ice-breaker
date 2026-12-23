@@ -31,18 +31,20 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Magasin d'outils au début du jeu** (demande de Valentin, 23 décembre 2026) : on commence avec un vieux piolet faible et on en achète de meilleurs.
 - *À confirmer par Valentin* : 3 piolets seulement (0, 200 et 800 $).
 - *À confirmer par Valentin* : tout l'argent gagné dans une expédition, même ratée ou dépensé en cartes, va aussi dans une cagnotte gardée d'une partie à l'autre. Elle remplace les braises du brief. L'argent en poche repart à 0.
-- Les solidités sont en dizaines (petit 20, moyen 50, gros 120, géant 300) pour avoir des piolets de force intermédiaire : 8, 13 et 20. À l'étape 2, le piolet valait 10.
+- Les solidités sont en dizaines (petit 20, moyen 50, gros 120, géant 300) pour avoir des piolets de force intermédiaire : 8, 11 et 20. À l'étape 2, le piolet valait 10.
 - Le vieux piolet garde les mêmes sons, secousses et cadence. Il demande 3, 7 et 15 coups au lieu de 2, 5 et 12. L'énergie passe de 31 à 34 pour que les gros blocs restent permis.
 - Les blocs géants n'apparaissent qu'avec assez de puissance : piolet de givre, ou cartes.
 - Facture de bois après la 3e manche. La rater arrête l'expédition.
-- **Plus dur** (Valentin, 23 décembre 2026 : « un peu trop facile » à 110 $). Le bois coûte 200 $ avec le vieux piolet, 300 $ avec l'acier, 500 $ avec le givre. Un prix unique ne marchait pas : l'acier rapporte le double, donc il payait toujours. Le prix est écrit sur chaque piolet au magasin.
-- **Pour durcir ou adoucir** : `factures` dans `reglages/expedition.tres` change les trois prix d'un coup. `prix_du_bois`, dans la fiche d'un piolet, ne change que le sien.
+- **Le bois a un seul prix, le même pour tous les piolets** (décision de Valentin, 23 décembre 2026). Le faire payer plus cher avec un meilleur piolet « ne fait pas de sens ». Un meilleur piolet rend donc l'expédition plus facile : c'est la récompense de l'achat.
+- Prix : 200 $, après « un peu trop facile » à 110 $. Niveau à confirmer par Valentin.
+- La difficulté viendra des factures suivantes, de plus en plus chères, quand l'expédition sera plus longue (étape 4).
+- **Pour durcir ou adoucir** : `factures` dans `reglages/expedition.tres`.
 - Le chevalier est un pari. Le viser prend presque toute l'énergie, mais il rend 10 d'énergie, lâche des pièces et frappe avec nous jusqu'à la fin de la manche.
 - Après 12 secondes, le froid mord de plus en plus fort. Sans ça, Réaction + Soupe chaude donnait des manches de 2 minutes.
 - **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
 - **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 200 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
-- Mesuré par un robot qui prend ses cartes au hasard et vise le chevalier 7 fois sur 10. Bois payé 34 fois sur 90 avec le vieux piolet, 52 sur 75 avec l'acier, 17 sur 28 avec le givre.
+- Mesuré par un robot qui prend ses cartes au hasard et vise le chevalier 7 fois sur 10, à 200 $. Vieux piolet : bois payé 43 fois sur 116. Acier : 20 fois sur 22. L'acier est passé de 13 à 11 de puissance, car à 13 il gagnait 22 fois sur 22.
 
 ### Étape 2
 
