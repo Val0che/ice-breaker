@@ -72,8 +72,8 @@ mouse_filter = 2
 theme_override_constants/line_spacing = -26
 theme_override_constants/outline_size = 26
 theme_override_font_sizes/font_size = 120
-text = "Brise
-la glace"
+text = "Ice
+Breaker"
 
 [node name="Espace" type="Control" parent="Fond/Marge/Menu"]
 custom_minimum_size = Vector2(0, 14)

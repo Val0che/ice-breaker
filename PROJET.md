@@ -1,4 +1,4 @@
-# Brise la glace
+# Ice Breaker
 
 **Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
@@ -28,6 +28,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 ## Décisions prises
 
 ### Étape 3
+
+- **Le jeu s'appelle « Ice Breaker »** (décision de Valentin, 23 décembre 2026 ; avant, « Brise la glace »). Godot range la sauvegarde dans un dossier au nom du jeu : au premier lancement, `sauvegarde.gd` reprend celle de l'ancien nom.
 
 - **Un écran d'accueil et une page magasin** (demande de Valentin, 23 décembre 2026). Le jeu s'ouvre sur l'accueil : Jouer, Magasin d'outils, Recommencer à zéro (s'il y a quelque chose à effacer), Quitter (sauf dans un navigateur). « Jouer » part tout de suite avec l'outil en main. Après une expédition, on arrive au magasin.
 - Pas de bouton « Options » : les réglages et la musique viennent à l'étape 5, et un bouton ne doit jamais mener à rien.

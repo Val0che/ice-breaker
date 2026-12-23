@@ -5,6 +5,9 @@ extends Node
 ## Les outils retirés du magasin, avec leur prix : on rend l'argent à ceux qui les avaient achetés.
 const REPRIS: Dictionary[StringName, int] = {&"acier": 200, &"givre": 800}
 
+## Le jeu a changé de nom, et Godot range les sauvegardes par nom de jeu : on reprend celle d'avant.
+const ANCIEN_NOM: String = "Brise la glace"
+
 @export var fichier: String = "user://sauvegarde.cfg"
 
 var cagnotte: int = 0
@@ -14,6 +17,7 @@ var outil_en_main: StringName = &""
 
 
 func _enter_tree() -> void:
+	_reprendre_ancienne()
 	var f := ConfigFile.new()
 	if f.load(fichier) != OK:
 		return
@@ -22,6 +26,13 @@ func _enter_tree() -> void:
 	outils.assign(f.get_value("partie", "outils", []))
 	outil_en_main = f.get_value("partie", "outil_en_main", &"")
 	_rembourser()
+
+
+## Copie la sauvegarde de l'ancien nom, si celui-ci n'en a pas encore. L'originale reste en place.
+func _reprendre_ancienne() -> void:
+	var ancienne: String = OS.get_user_data_dir().get_base_dir().path_join(ANCIEN_NOM).path_join(fichier.get_file())
+	if not FileAccess.file_exists(fichier) and FileAccess.file_exists(ancienne):
+		DirAccess.copy_absolute(ancienne, ProjectSettings.globalize_path(fichier))
 
 
 func _rembourser() -> void:
