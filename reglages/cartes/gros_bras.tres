@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-nom = "Piolet lourd"
+nom = "Gros bras"
 texte = "+{v} de puissance."
 effet = 0
 valeur = 2.0

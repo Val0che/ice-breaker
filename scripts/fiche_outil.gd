@@ -9,7 +9,6 @@ const CADRE_EN_MAIN := Color(1.0, 0.7, 0.28)
 
 var outil: ReglagesOutil
 
-@onready var _modele: ModelePiolet = %Modele
 @onready var _pivot: Node3D = %Pivot
 @onready var _nom: Label = %Nom
 @onready var _texte: Label = %Texte
@@ -25,7 +24,9 @@ func _ready() -> void:
 
 func montrer(lequel: ReglagesOutil) -> void:
 	outil = lequel
-	_modele.habiller(outil)
+	var modele: ModeleOutil = outil.modele.instantiate()
+	modele.toujours_devant = false
+	%Modele.add_child(modele)
 	_nom.text = outil.nom
 	_texte.text = outil.texte
 	_puissance.text = "Puissance %d" % roundi(outil.puissance)

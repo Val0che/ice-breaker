@@ -36,22 +36,22 @@ func _ready() -> void:
 
 
 ## Le coup monte dans les aigus à mesure que le bloc est près de casser. Un petit bloc sonne plus aigu.
-func coup(usure: float, est_critique: bool, ampleur: float) -> void:
-	var i: int = randi() % coups.size()
+func coup(usure: float, est_critique: bool, ampleur: float, choix: Array[AudioStream] = coups) -> void:
+	var i: int = randi() % choix.size()
 	if i == _dernier_coup:
-		i = (i + 1) % coups.size()
+		i = (i + 1) % choix.size()
 	_dernier_coup = i
-	_jouer(coups[i], -3.0, lerpf(0.86, 1.28, usure) * _hauteur(ampleur) * randf_range(0.97, 1.03))
+	_jouer(choix[i], -3.0, lerpf(0.86, 1.28, usure) * _hauteur(ampleur) * randf_range(0.97, 1.03))
 	if est_critique:
 		_jouer(critique, -1.0, randf_range(0.97, 1.03))
 
 
 ## Par terre, le son est plus sourd : la glace du lac est épaisse, et la neige étouffe tout.
-func coup_sol(neige: bool) -> void:
+func coup_sol(neige: bool, choix: Array[AudioStream]) -> void:
 	if neige:
 		_jouer(arrivee, -17.0, randf_range(1.5, 1.7))
 	else:
-		_jouer(coups.pick_random(), -6.0, randf_range(0.66, 0.74))
+		_jouer(choix.pick_random(), -6.0, randf_range(0.66, 0.74))
 
 
 func morceau() -> void:
@@ -76,8 +76,9 @@ func piece_rangee(rang: int) -> void:
 	_jouer(piece, -13.0, pow(2.0, (demi_tons - 5) / 12.0))
 
 
-func souffle_piolet() -> void:
-	_jouer(souffle, -16.0, randf_range(0.9, 1.2))
+## L'outil fend l'air. Plus il est lent, plus c'est grave.
+func souffle_outil(cadence: float) -> void:
+	_jouer(souffle, -16.0, randf_range(0.9, 1.2) * clampf(0.38 / cadence, 0.5, 1.2))
 
 
 func arrivee_bloc(ampleur: float) -> void:

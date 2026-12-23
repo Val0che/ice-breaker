@@ -4,22 +4,38 @@ extends Node3D
 
 const BORD: float = 4.5  ## À cette distance du milieu, en mètres, elle penche à fond.
 
+## Les bords ne montent et ne descendent pas plus que ça par rapport à l'eau : au-delà, la mer recouvrirait la glace.
+const PENCHE_SUR_L_EAU: float = 1.2  ## En degrés.
+const HAUT_SUR_L_EAU: float = 0.08  ## En mètres.
+
 @export var reglages: ReglagesBanquise
+## La mer. Elle se soulève avec la glace quand le mouvement est fort.
+@export var eau: Node3D
 
 ## Inclinaison en radians (x et z), et hauteur en mètres (y).
 var _pose := Vector3.ZERO
 var _vitesse := Vector3.ZERO
 var _temps: float = 0.0
 
+@onready var _eau_au_repos: Transform3D = eau.transform
+
 
 ## Quelque chose de lourd bouge à cet endroit. « ampleur » vaut 1 pour un gros bloc.
 func pousser(point: Vector3, ampleur: float) -> void:
 	var ici: Vector3 = to_local(point) / BORD
 	var bras: Vector2 = Vector2(ici.x, ici.z).limit_length(1.0)
-	var poids: float = ampleur * ampleur
 	var angle: float = deg_to_rad(reglages.inclinaison)
 	# On donne une vitesse, pas une position : le mouvement part en douceur.
-	_vitesse += Vector3(bras.y * angle, -reglages.enfoncement, -bras.x * angle) * poids * _elan()
+	_vitesse += Vector3(bras.y * angle, -reglages.enfoncement, -bras.x * angle) * _poids(ampleur) * _elan()
+
+
+## La vague d'une casse : les autres blocs sautent, les plus proches d'abord et le plus haut.
+func faire_sursauter(blocs: Array[Bloc], point: Vector3, ampleur: float) -> void:
+	for b: Bloc in blocs:
+		var loin: float = b.global_position.distance_to(point)
+		var part: float = 1.0 - loin / reglages.portee_sursaut
+		if part > 0.0:
+			b.sursauter(reglages.sursaut * reglages.force * _poids(ampleur) * part, loin / reglages.vitesse_vague, point)
 
 
 func _process(delta: float) -> void:
@@ -38,7 +54,19 @@ func _process(delta: float) -> void:
 	penche += Vector2(sin(_temps * 0.9), sin(_temps * 0.63 + 1.0)) * deg_to_rad(reglages.houle)
 	haut += sin(_temps * 0.75 + 2.0) * reglages.houle * 0.06
 	penche *= reglages.force
-	transform = Transform3D(Basis.from_euler(Vector3(penche.x, 0.0, penche.y)), Vector3.UP * haut * reglages.force)
+	haut *= reglages.force
+	transform = _incliner(penche, haut)
+	eau.transform = _incliner(penche - _adoucir(penche, deg_to_rad(PENCHE_SUR_L_EAU)),
+		haut - _adoucir(Vector2(haut, 0.0), HAUT_SUR_L_EAU).x) * _eau_au_repos
+
+
+func _incliner(penche: Vector2, haut: float) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(penche.x, 0.0, penche.y)), Vector3.UP * haut)
+
+
+## Un petit bloc est deux fois moins haut qu'un gros, mais sa casse doit se voir aussi.
+func _poids(ampleur: float) -> float:
+	return pow(ampleur, 0.7)
 
 
 ## La vitesse de départ qui mène le ressort juste à l'inclinaison demandée.

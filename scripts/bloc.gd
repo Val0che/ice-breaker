@@ -8,6 +8,7 @@ signal pose_au_sol
 signal casse(centre: Vector3)
 
 const HAUTEUR_CHUTE: float = 5.5
+const PESANTEUR_SAUT: float = 16.0
 
 var reglages: ReglagesBloc
 var vie: float = 0.0
@@ -33,6 +34,11 @@ var _cap := Basis.IDENTITY
 var _retard: float = 0.0
 var _chute: float = 0.0
 var _vitesse_chute: float = 0.0
+var _saut: float = 0.0  ## Hauteur du sursaut en cours, en mètres.
+var _vitesse_saut: float = 0.0
+var _saut_prevu: float = 0.0
+var _retard_saut: float = 0.0
+var _penche_saut := Vector3.ZERO
 var _chaleur: float = 0.0
 var _depuis_coup: float = 0.0
 
@@ -81,6 +87,9 @@ func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, r
 	_vitesse_ecrase = 0.0
 	_chute = HAUTEUR_CHUTE
 	_vitesse_chute = -3.0
+	_saut = 0.0
+	_vitesse_saut = 0.0
+	_saut_prevu = 0.0
 	_retard = retard
 	_envoyer_graines()
 	visible = retard <= 0.0
@@ -160,7 +169,8 @@ func _en_monde(r: Dictionary) -> Dictionary:
 
 ## Encaisse un coup. Renvoie vrai si le bloc vient de casser.
 ## « force » ne change que l'effet visuel : 1 pour un coup normal, 3 pour un critique.
-func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1) -> bool:
+## « tremblement » et « fissures » viennent de l'outil.
+func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1, tremblement: float = 1.0, fissures: float = 1.0) -> bool:
 	if not actif:
 		return false
 	vie = maxf(vie - degats, 0.0)
@@ -170,15 +180,43 @@ func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1
 	_impact = Vector4(ici.x, ici.y, ici.z, 1.0 + 0.35 * (force - 1))
 	for i: int in _degats.size():
 		var distance: float = _forme.morceaux[i].centre.distance_to(ici)
-		var local: float = (0.42 + 0.12 * force) * exp(-distance * distance * 3.2)
+		var local: float = (0.42 + 0.12 * force) * exp(-distance * distance * 3.2) * fissures
 		_degats[i] = clampf(maxf(_degats[i] + local, part_usee * 0.55), 0.0, 1.0)
-	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * force)
-	_vitesse_ecrase -= 1.5 + 0.5 * force
+	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * force) * tremblement
+	_vitesse_ecrase -= (1.5 + 0.5 * force) * tremblement
 	if vie <= 0.0:
 		_eclater()
 		return true
 	_perdre_morceaux(ici, part_usee)
 	return false
+
+
+## Un bloc vient d'éclater à côté : celui-ci saute de « hauteur » mètres, après « retard » secondes.
+func sursauter(hauteur: float, retard: float, depuis: Vector3) -> void:
+	if not actif or hauteur <= maxf(_saut, _saut_prevu):
+		return
+	_saut_prevu = hauteur
+	_retard_saut = retard
+	var fuite: Vector3 = ((global_position - depuis) * Vector3(1, 0, 1)).normalized()
+	_penche_saut = Vector3(fuite.z, 0.0, -fuite.x) * hauteur * 6.0
+
+
+func _sauter(delta: float) -> void:
+	if _saut_prevu > 0.0:
+		_retard_saut -= delta
+		if _retard_saut <= 0.0:
+			_vitesse_saut = sqrt(2.0 * PESANTEUR_SAUT * _saut_prevu)
+			_vitesse_penche += _penche_saut
+			_saut_prevu = 0.0
+	if _saut <= 0.0 and _vitesse_saut <= 0.0:
+		return
+	_vitesse_saut -= PESANTEUR_SAUT * delta
+	_saut += _vitesse_saut * delta
+	if _saut <= 0.0:
+		# Il retombe et s'écrase un peu.
+		_vitesse_ecrase += _vitesse_saut * 0.9
+		_saut = 0.0
+		_vitesse_saut = 0.0
 
 
 func usure() -> float:
@@ -217,6 +255,7 @@ func _animer(delta: float) -> void:
 			_vitesse_ecrase = -4.5
 			actif = true
 			pose_au_sol.emit()
+	_sauter(delta)
 	# Deux ressorts : le bloc penche sous le coup et s'écrase un peu, puis revient.
 	# On avance par tout petits pas : si l'image saccade, un ressort calculé d'un
 	# seul coup s'emballe et le bloc disparaît.
@@ -228,7 +267,7 @@ func _animer(delta: float) -> void:
 		_penche += _vitesse_penche * pas
 		_vitesse_ecrase += (-_ecrase * 620.0 - _vitesse_ecrase * 18.0) * pas
 		_ecrase += _vitesse_ecrase * pas
-	position = _sol + Vector3.UP * _chute
+	position = _sol + Vector3.UP * (_chute + _saut)
 	basis = (Basis.from_euler(_penche) * _cap).scaled(Vector3(1.0 - _ecrase * 0.5, 1.0 + _ecrase, 1.0 - _ecrase * 0.5))
 	_impact.w *= exp(-delta * 9.0)
 	_chaleur = lerpf(_chaleur, smoothstep(0.55, 1.0, usure()), 1.0 - exp(-delta * 8.0))

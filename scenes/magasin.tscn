@@ -96,7 +96,7 @@ horizontal_alignment = 1
 [node name="Detail" type="Label" parent="Fond/Question/Centre/Cadre/Lignes"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Ta cagnotte, tes piolets et ton record seront effacés.
+text = "Ta cagnotte, tes outils et ton record seront effacés.
 On ne peut pas revenir en arrière."
 horizontal_alignment = 1
 

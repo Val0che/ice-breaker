@@ -1,6 +1,6 @@
 class_name Magasin
 extends Panneau
-## Le magasin d'outils : on dépense la cagnotte, on choisit son piolet, puis on part.
+## Le magasin d'outils : on dépense la cagnotte, on choisit son outil, puis on part.
 
 signal partir
 signal achat

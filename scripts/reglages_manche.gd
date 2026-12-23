@@ -5,7 +5,7 @@ extends Resource
 @export_group("Énergie")
 ## Énergie au début de la manche.
 @export_range(5.0, 200.0) var energie: float = 34.0
-## Énergie dépensée par coup de piolet.
+## Énergie dépensée par coup d'outil.
 @export_range(0.0, 10.0) var cout_coup: float = 1.0
 ## Énergie dépensée quand on tape par terre. 0 = gratuit.
 @export_range(0.0, 10.0) var cout_sol: float = 1.0

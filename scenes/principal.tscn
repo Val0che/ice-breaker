@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/decor.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/champ.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/piolet.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/outil_tenu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/effets.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/caisse.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/sons.tscn" id="8"]
@@ -61,9 +61,10 @@ material_override = SubResource("eau")
 cast_shadow = 0
 mesh = SubResource("mer")
 
-[node name="Banquise" type="Node3D" parent="."]
+[node name="Banquise" type="Node3D" parent="." node_paths=PackedStringArray("eau")]
 script = ExtResource("26")
 reglages = ExtResource("27")
+eau = NodePath("../Eau")
 
 [node name="Decor" parent="Banquise" instance=ExtResource("3")]
 
@@ -86,7 +87,7 @@ expedition = NodePath("../../Expedition")
 script = ExtResource("20")
 champ = NodePath("../Champ")
 
-[node name="Piolet" parent="." instance=ExtResource("5")]
+[node name="OutilTenu" parent="." instance=ExtResource("5")]
 
 [node name="Caisse" parent="Banquise" instance=ExtResource("7")]
 transform = Transform3D(0.906, 0, 0.423, 0, 1, 0, -0.423, 0, 0.906, -4.05, 0, 2.25)
