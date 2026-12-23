@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/atelier.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/bois.gdshader" id="2"]
+[ext_resource type="Script" path="res://scripts/rendu_pieces.gd" id="3"]
+[ext_resource type="Material" path="res://reglages/matiere_or.tres" id="4"]
+
+[sub_resource type="FastNoiseLite" id="n"]
+seed = 12
+frequency = 0.018
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="nt"]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = true
+noise = SubResource("n")
+
+[sub_resource type="ShaderMaterial" id="mur"]
+shader = ExtResource("2")
+shader_parameter/bruit = SubResource("nt")
+shader_parameter/couleur = Color(0.27, 0.205, 0.18, 1)
+shader_parameter/planche = 0.62
+shader_parameter/debout = true
+
+[sub_resource type="ShaderMaterial" id="meuble"]
+shader = ExtResource("2")
+shader_parameter/bruit = SubResource("nt")
+shader_parameter/couleur = Color(0.45, 0.28, 0.17, 1)
+shader_parameter/planche = 0.4
+shader_parameter/debout = false
+
+[sub_resource type="StandardMaterial3D" id="fer"]
+albedo_color = Color(0.2, 0.22, 0.27, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="PlaneMesh" id="murm"]
+size = Vector2(16, 9)
+orientation = 2
+
+[sub_resource type="BoxMesh" id="rail"]
+size = Vector3(16, 0.34, 0.12)
+
+[sub_resource type="BoxMesh" id="comptoir"]
+size = Vector3(16, 0.8, 1.5)
+
+[sub_resource type="CylinderMesh" id="chev"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.34
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.01, 0.02, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.5, 0.85, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 3
+tonemap_exposure = 1.1
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.02
+glow_hdr_threshold = 0.95
+
+[node name="Atelier" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+environment = SubResource("env")
+fov = 30.0
+
+[node name="Mur" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+material_override = SubResource("mur")
+mesh = SubResource("murm")
+
+[node name="Rail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.42)
+material_override = SubResource("meuble")
+mesh = SubResource("rail")
+
+[node name="Comptoir" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.2, 0.7)
+material_override = SubResource("meuble")
+mesh = SubResource("comptoir")
+
+[node name="Cheville" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3.15, 1.02, -0.26)
+material_override = SubResource("fer")
+mesh = SubResource("chev")
+
+[node name="Tas" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, -1.8, 1.15)
+material_override = ExtResource("4")
+script = ExtResource("3")
+
+[node name="Foyer" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.0, 5.2)
+light_color = Color(1, 0.66, 0.38, 1)
+light_energy = 5.6
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 13.0
+
+[node name="Projecteur" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.7, 2.6)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 2.4
+omni_range = 3.6
+
+[node name="Lune" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.2, 2.4)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 1.8
+omni_range = 10.0

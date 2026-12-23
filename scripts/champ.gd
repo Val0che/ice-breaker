@@ -119,6 +119,12 @@ func _poser_captif() -> void:
 	captif.regel = qui.regel
 
 
+## Pour l'accueil : le grand bloc seul sur la glace, tourné vers la caméra.
+func exposer(qui: ReglagesAventurier, cap: float) -> void:
+	vider()
+	captif.nouveau(qui.bloc, _nouvelle_forme(qui.bloc), _place_captif.position, cap, 0.0, qui.bloc.vie, qui.bloc.pieces)
+
+
 ## Le bloc visé : {"bloc", "point", "normale"}, ou {} si la souris est loin de tout.
 func viser(origine: Vector3, direction: Vector3) -> Dictionary:
 	var resultat: Dictionary = {}

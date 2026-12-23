@@ -2,7 +2,7 @@
 
 **Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
-**Prochaine action : Valentin essaie les 5 outils, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
+**Prochaine action : Valentin essaie les 5 outils, l'accueil et la page magasin, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
 On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
 
 ## Lancer le jeu
@@ -28,6 +28,11 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 ## Décisions prises
 
 ### Étape 3
+
+- **Un écran d'accueil et une page magasin** (demande de Valentin, 23 décembre 2026). Le jeu s'ouvre sur l'accueil : Jouer, Magasin d'outils, Recommencer à zéro (s'il y a quelque chose à effacer), Quitter (sauf dans un navigateur). « Jouer » part tout de suite avec l'outil en main. Après une expédition, on arrive au magasin.
+- Pas de bouton « Options » : les réglages et la musique viennent à l'étape 5, et un bouton ne doit jamais mener à rien.
+- Au magasin, les outils sont accrochés au mur en 3D. Cliquer un outil qu'on a déjà le prend en main ; cliquer un autre le montre de près, avec son prix. Ses chiffres sont verts s'ils sont meilleurs que ceux de l'outil en main, rouges sinon. Les pièces sur le comptoir suivent la cagnotte (une pièce pour 20 $).
+- Pour recadrer l'accueil : déplacer la caméra `VueAccueil` dans `scenes/principal.tscn`.
 
 - **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.
 - Les 5 outils sont faits. Puissance et secondes entre deux coups : maillet 8 (0,38), marteau 11 (0,5), piolet 16 (0,45, critiques fréquents), masse 34 (0,85), marteau-piqueur 14 (0,12, chaque coup coûte 4 fois moins d'énergie : réglage « effort »).
@@ -56,7 +61,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Soupe chaude et Réaction : un seul exemplaire de chacune** (accord de Valentin, 23 décembre 2026). Soupe chaude était trop faible à 1. Mais deux Réactions avec Soupe chaude rapportaient environ 500 $ en deux étages.
 - Avec une seule carte, le robot ne paie presque jamais le bois au vieux piolet : il faut en combiner plusieurs.
 - **La banquise flotte** (idée de Valentin, 23 décembre 2026) : la mer entoure la glace. Quand un bloc casse, elle s'enfonce et penche de ce côté, puis se balance et se calme en 3 secondes environ. Un gros bloc la penche de 2 degrés, un petit à peine. Tout ce qui est posé dessus est rangé sous `Banquise` dans `principal.tscn`.
-- **« Recommencer à zéro »** au magasin efface la cagnotte, les piolets et le record, après une confirmation. Le bouton n'apparaît que s'il y a quelque chose à effacer.
+- **« Recommencer à zéro »**, à l'accueil, efface la cagnotte, les piolets et le record, après une confirmation. Le bouton n'apparaît que s'il y a quelque chose à effacer.
 - Mesuré par un robot qui vise le chevalier 7 fois sur 10, à 200 $. Vieux piolet : bois payé 101 fois sur 300, que les cartes soient prises au hasard ou les plus fortes d'abord. Acier : 58 fois sur 60, juste avant le dernier réglage de deux cartes. L'acier est passé de 13 à 11 de puissance, car à 13 il gagnait 22 fois sur 22.
 
 ### Étape 2
@@ -91,11 +96,15 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `principal.gd` | Enchaîne magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons. |
+| `principal.gd` | Enchaîne accueil, magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons. |
 | `expedition.gd` | Tient l'étage, l'argent, la facture et les cartes, et calcule ce qu'elles changent. |
 | `sauvegarde.gd` | Garde la cagnotte, les outils et le record d'une partie à l'autre. |
 | `panneau.gd` | Ce que les écrans entre deux manches ont en commun : apparaître, puis accepter les clics. |
-| `magasin.gd`, `fiche_outil.gd` | Le magasin, et un outil sur son étagère. |
+| `accueil.gd` | L'écran d'accueil : le titre et le menu. |
+| `magasin.gd` | La page du magasin : choisir un outil, l'acheter, partir. |
+| `atelier.gd` | La boutique en 3D : les outils au mur et les pièces sur le comptoir. |
+| `etiquette_outil.gd`, `fiche_outil.gd` | L'étiquette de prix d'un outil, et la fiche avec ses qualités. |
+| `voile.gd` | Le fondu au noir quand on change de lieu. |
 | `choix_cartes.gd`, `fiche_carte.gd` | Le choix entre deux étages, et une carte à l'écran. |
 | `icone_carte.gd` | Dessine le symbole de chaque carte. |
 | `bilan.gd` | La fin de l'expédition : facture, chevalier, cagnotte. |
@@ -114,7 +123,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `eclats.gd` | Fait voler les éclats, les morceaux et la poudre. |
 | `pieces.gd` | Fait jaillir les pièces puis les range dans la caisse. |
 | `modele_piece.gd`, `rendu_pieces.gd` | Dessinent une pièce, puis en affichent beaucoup d'un coup. |
-| `camera_jeu.gd` | Place la caméra selon les réglages, la secoue et suit un peu la souris. |
+| `camera_jeu.gd` | Place la caméra selon les réglages, la fait glisser depuis l'accueil, la secoue et suit un peu la souris. |
 | `sons.gd` | Joue les sons avec de petites variations. |
 | `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir le feu avec l'énergie. |
 | `feu.gd` | Le feu de bois : flammes, braises, étincelles et crépitement. |

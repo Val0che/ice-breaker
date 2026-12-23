@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/accueil.gd" id="1"]
+[ext_resource type="Theme" path="res://reglages/theme_jeu.tres" id="2"]
+[ext_resource type="Shader" path="res://shaders/titre.gdshader" id="3"]
+
+[sub_resource type="FastNoiseLite" id="n"]
+seed = 4
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="nt"]
+width = 256
+height = 256
+seamless = true
+generate_mipmaps = true
+noise = SubResource("n")
+
+[sub_resource type="ShaderMaterial" id="glace"]
+shader = ExtResource("3")
+shader_parameter/bruit = SubResource("nt")
+shader_parameter/ligne = 112.0
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.01, 0.025, 0.065, 0.85, 0.01, 0.025, 0.065, 0.5, 0.01, 0.025, 0.065, 0)
+
+[sub_resource type="GradientTexture2D" id="ombre"]
+gradient = SubResource("g")
+width = 256
+height = 4
+
+[node name="Accueil" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1")
+
+[node name="Fond" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+
+[node name="Ombre" type="TextureRect" parent="Fond"]
+layout_mode = 1
+anchor_right = 0.62
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("ombre")
+expand_mode = 1
+
+[node name="Marge" type="MarginContainer" parent="Fond"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 84
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="Menu" type="VBoxContainer" parent="Fond/Marge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Titre" type="Label" parent="Fond/Marge/Menu"]
+material = SubResource("glace")
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/line_spacing = -26
+theme_override_constants/outline_size = 26
+theme_override_font_sizes/font_size = 120
+text = "Brise
+la glace"
+
+[node name="Espace" type="Control" parent="Fond/Marge/Menu"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Jouer" type="Button" parent="Fond/Marge/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 42
+text = "Jouer"
+
+[node name="Magasin" type="Button" parent="Fond/Marge/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"BoutonGlace"
+theme_override_font_sizes/font_size = 30
+text = "Magasin d'outils"
+
+[node name="Recommencer" type="Button" parent="Fond/Marge/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"BoutonDiscret"
+theme_override_font_sizes/font_size = 22
+text = "Recommencer à zéro"
+
+[node name="Quitter" type="Button" parent="Fond/Marge/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"BoutonDiscret"
+theme_override_font_sizes/font_size = 22
+text = "Quitter"
+
+[node name="Record" type="Label" parent="Fond/Marge/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+size_flags_horizontal = 0
+horizontal_alignment = 1
+modulate = Color(1, 0.79, 0.36, 1)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+
+[node name="Question" type="ColorRect" parent="Fond"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.012, 0.03, 0.075, 0.7)
+
+[node name="Centre" type="CenterContainer" parent="Fond/Question"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Cadre" type="PanelContainer" parent="Fond/Question/Centre"]
+layout_mode = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Fond/Question/Centre/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Titre" type="Label" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "Recommencer à zéro ?"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ta cagnotte, tes outils et ton record seront effacés.
+On ne peut pas revenir en arrière."
+horizontal_alignment = 1
+
+[node name="Boutons" type="HBoxContainer" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="Annuler" type="Button" parent="Fond/Question/Centre/Cadre/Lignes/Boutons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Annuler"
+
+[node name="Effacer" type="Button" parent="Fond/Question/Centre/Cadre/Lignes/Boutons"]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.62, 0.6, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Tout effacer"
