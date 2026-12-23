@@ -1,9 +1,22 @@
 class_name Decor
 extends Node3D
-## Le lieu : les congères autour du lac gelé, et la flamme de la lanterne qui vacille.
+## Le lieu : le sol (lac et congères), les marques qu'on y laisse, et la flamme de la lanterne, qui faiblit avec l'énergie.
+
+const MARQUES: int = 12  ## Autant que dans lac.gdshader.
+const DUREE_MARQUE: float = 6.0
 
 @export var matiere_neige: Material
+@export var matiere_lac: ShaderMaterial
+## Demi-largeur et demi-profondeur de la glace, en mètres.
+@export var lac: Vector2 = Vector2(5.9, 3.9)
 
+## 1 = pleine énergie, la lanterne brûle fort. 0 = elle s'éteint presque.
+var chaleur: float = 1.0
+
+## Les derniers coups sur le lac : x, z, force (1 = neuve, 0 = effacée), hasard.
+var _marques: Array[Vector4] = []
+var _marque_suivante: int = 0
+var _chaleur_douce: float = 1.0
 var _bruit := FastNoiseLite.new()
 
 @onready var _lampe: OmniLight3D = $Lanterne/Lampe
@@ -15,26 +28,56 @@ func _ready() -> void:
 	_bruit.seed = 11
 	_bruit.frequency = 0.22
 	_bruit.fractal_octaves = 4
+	_marques.resize(MARQUES)
 	_former_congeres()
+	RenderingServer.global_shader_parameter_set("position_lampe", _lampe.global_position)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var t: float = Time.get_ticks_msec() * 0.001
 	var v: float = 1.0 + _bruit.get_noise_1d(t * 22.0) * 0.16 + _bruit.get_noise_1d(t * 6.0 + 50.0) * 0.12
-	_lampe.light_energy = _energie * v
-	_flamme.scale = Vector3(1.0, v, 1.0)
+	_chaleur_douce = lerpf(_chaleur_douce, chaleur, 1.0 - exp(-delta * 4.0))
+	var vive: float = lerpf(0.3, 1.0, smoothstep(0.0, 0.6, _chaleur_douce))
+	_lampe.light_energy = _energie * v * vive
+	_flamme.scale = Vector3(1.0, v, 1.0) * lerpf(0.5, 1.0, vive)
+	RenderingServer.global_shader_parameter_set("chaleur_lampe", vive)
+	for i: int in MARQUES:
+		_marques[i].z = maxf(_marques[i].z - delta / DUREE_MARQUE, 0.0)
+	matiere_lac.set_shader_parameter("marques", _marques)
+
+
+## Où le regard touche le sol : {"point", "normale", "neige"}, ou {} s'il part trop loin.
+func viser_sol(origine: Vector3, direction: Vector3) -> Dictionary:
+	if direction.y > -0.05:
+		return {}
+	var point := Vector3.ZERO
+	# La neige est bosselée : on corrige la hauteur en quelques essais.
+	var hauteur: float = 0.0
+	for essai: int in 6:
+		point = origine + direction * ((hauteur - origine.y) / direction.y)
+		hauteur = maxf(_hauteur(point.x, point.z), 0.0)
+	if absf(point.x) > 14.0 or point.z < -12.0 or point.z > 8.0:
+		return {}
+	var neige: bool = hauteur > 0.0 or Vector2(point.x / lac.x, point.z / lac.y).length() > 1.05
+	return {"point": point, "normale": Vector3.UP, "neige": neige}
+
+
+## Un éclat en étoile reste un moment dans la glace du lac.
+func marquer(point: Vector3) -> void:
+	_marques[_marque_suivante] = Vector4(point.x, point.z, 1.0, randf())
+	_marque_suivante = (_marque_suivante + 1) % MARQUES
 
 
 func _former_congeres() -> void:
-	const PAS_X: int = 120
-	const PAS_Z: int = 90
+	const PAS_X: int = 140
+	const PAS_Z: int = 110
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
 	for j: int in PAS_Z + 1:
 		for i: int in PAS_X + 1:
 			var x: float = lerpf(-15.0, 15.0, float(i) / PAS_X)
-			var z: float = lerpf(-15.0, 5.0, float(j) / PAS_Z)
+			var z: float = lerpf(-13.0, 9.0, float(j) / PAS_Z)
 			st.set_uv(Vector2(x, z) * 0.4)
 			st.add_vertex(Vector3(x, _hauteur(x, z), z))
 	for j: int in PAS_Z:
@@ -51,7 +94,7 @@ func _former_congeres() -> void:
 
 ## Plat au milieu (la glace du lac), puis la neige monte vers les bords.
 func _hauteur(x: float, z: float) -> float:
-	var d: float = Vector2(x / 2.5, (z - 0.1) / 1.75).length() + _bruit.get_noise_2d(x, z) * 0.55
+	var d: float = Vector2(x / lac.x, (z - 0.1) / lac.y).length() + _bruit.get_noise_2d(x, z) * 0.55
 	var bord: float = smoothstep(0.95, 1.9, d)
 	var colline: float = maxf(d - 2.0, 0.0) * (0.3 + 0.25 * _bruit.get_noise_2d(x * 0.4 + 40.0, z * 0.4))
 	return -0.12 + bord * (0.34 + 0.22 * _bruit.get_noise_2d(x * 1.6, z * 1.6 + 20.0)) + colline * 0.75

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ReglagesVue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_vue.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+angle = 42.0
+distance = 12.5
+rotation = 0.0
+centre = Vector3(0, 0, 0.1)

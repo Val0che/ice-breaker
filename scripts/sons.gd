@@ -12,6 +12,9 @@ const GAMME: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 @export var piece: AudioStream
 @export var souffle: AudioStream
 @export var arrivee: AudioStream
+@export var carillon: AudioStream
+@export var gagne: AudioStream
+@export var froid: AudioStream
 @export var vent: AudioStream
 
 var _lecteurs: Array[AudioStreamPlayer] = []
@@ -32,23 +35,31 @@ func _ready() -> void:
 	fond.play()
 
 
-## Le coup monte dans les aigus à mesure que le bloc est près de casser.
-func coup(usure: float, est_critique: bool) -> void:
+## Le coup monte dans les aigus à mesure que le bloc est près de casser. Un petit bloc sonne plus aigu.
+func coup(usure: float, est_critique: bool, ampleur: float) -> void:
 	var i: int = randi() % coups.size()
 	if i == _dernier_coup:
 		i = (i + 1) % coups.size()
 	_dernier_coup = i
-	_jouer(coups[i], -3.0, lerpf(0.86, 1.28, usure) * randf_range(0.97, 1.03))
+	_jouer(coups[i], -3.0, lerpf(0.86, 1.28, usure) * _hauteur(ampleur) * randf_range(0.97, 1.03))
 	if est_critique:
 		_jouer(critique, -1.0, randf_range(0.97, 1.03))
+
+
+## Par terre, le son est plus sourd : la glace du lac est épaisse, et la neige étouffe tout.
+func coup_sol(neige: bool) -> void:
+	if neige:
+		_jouer(arrivee, -17.0, randf_range(1.5, 1.7))
+	else:
+		_jouer(coups.pick_random(), -6.0, randf_range(0.66, 0.74))
 
 
 func morceau() -> void:
 	_jouer(morceaux.pick_random(), -7.0, randf_range(0.88, 1.15))
 
 
-func casse() -> void:
-	_jouer(casses.pick_random(), 0.0, randf_range(0.94, 1.05))
+func casse(ampleur: float) -> void:
+	_jouer(casses.pick_random(), lerpf(-9.0, 0.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.94, 1.05))
 
 
 func piece_tinte() -> void:
@@ -69,8 +80,24 @@ func souffle_piolet() -> void:
 	_jouer(souffle, -16.0, randf_range(0.9, 1.2))
 
 
-func arrivee_bloc() -> void:
-	_jouer(arrivee, -3.0, randf_range(0.95, 1.05))
+func arrivee_bloc(ampleur: float) -> void:
+	_jouer(arrivee, lerpf(-16.0, -4.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.95, 1.05))
+
+
+func record_battu() -> void:
+	_jouer(carillon, -5.0, 1.335)
+
+
+func plus_d_energie() -> void:
+	_jouer(froid, -4.0, 1.0)
+
+
+func resultat(nouveau_record: bool) -> void:
+	_jouer(gagne if nouveau_record else carillon, -4.0, 1.0)
+
+
+func _hauteur(ampleur: float) -> float:
+	return lerpf(1.35, 1.0, clampf(ampleur, 0.3, 1.2))
 
 
 func _jouer(son: AudioStream, volume: float, hauteur: float) -> void:

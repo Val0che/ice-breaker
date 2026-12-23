@@ -124,4 +124,17 @@ v = lambda *p: .55 + .45 * np.sin(p[0] * x + p[1]) * np.sin(p[2] * x + p[3])
 def norme(a): return a / a.std()
 s = norme(bande(170, .7)) + norme(bande(420, .28)) * v(2, 0, 3, 1) * .7 + norme(bande(900, .16)) * v(3, 2, 1, 4) * .22
 ecrit("vent", s, .5, stereo=True)
+
+# Manche : fin ou record battu, nouveau record, plus d'énergie
+def carillon(notes, ecart, d=.9):
+    s = np.zeros(int((ecart * len(notes) + d) * SR))
+    for k, f in enumerate(notes): pose(s, piece(f, d), k * ecart, .8); pose(s, piece(f / 2, d), k * ecart, .4)
+    return s
+ecrit("carillon", espace(carillon([784, 988, 1175], .07, .6), .2), .7)
+ecrit("gagne", espace(carillon([523, 659, 784, 1047, 1319], .1, 1.2), .25), .75)
+t = temps(1.4); s = np.zeros_like(t)
+for f, v in [(220, 1), (261.6, .7), (329.6, .5)]:
+    s += v * np.sin(2 * np.pi * np.cumsum(f * (1 - .16 * t / 1.4)) / SR) * np.exp(-t * 2.6) * np.minimum(1, t / .02)
+pose(s, filtre(bruit(1.2), [300, 900], "bandpass") * np.sin(np.pi * temps(1.2) / 1.2) ** 2, .1, .9)
+ecrit("froid", espace(s, .3), .6)
 print("Sons écrits.")

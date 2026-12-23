@@ -1,7 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/decor.gd" id="1"]
-[ext_resource type="Shader" path="res://shaders/lac.gdshader" id="2"]
+[ext_resource type="Material" path="res://reglages/matiere_lac.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/neige.gdshader" id="3"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="4"]
 
@@ -16,10 +16,6 @@ height = 512
 seamless = true
 generate_mipmaps = true
 noise = SubResource("n")
-
-[sub_resource type="ShaderMaterial" id="lac"]
-shader = ExtResource("2")
-shader_parameter/bruit = SubResource("nt")
 
 [sub_resource type="ShaderMaterial" id="neige"]
 shader = ExtResource("3")
@@ -47,11 +43,11 @@ glow_bloom = 0.04
 glow_hdr_threshold = 0.85
 fog_enabled = true
 fog_light_color = Color(0.03, 0.07, 0.15, 1)
-fog_density = 0.075
+fog_density = 0.012
 fog_sky_affect = 0.0
 
 [sub_resource type="PlaneMesh" id="plan"]
-size = Vector2(12, 10)
+size = Vector2(24, 20)
 
 [sub_resource type="WorldBoundaryShape3D" id="sol"]
 
@@ -126,14 +122,15 @@ billboard_mode = 3
 billboard_keep_scale = true
 
 [sub_resource type="SphereMesh" id="floconm"]
-radius = 0.011
-height = 0.022
+radius = 0.018
+height = 0.036
 radial_segments = 6
 rings = 3
 
 [node name="Decor" type="Node3D"]
 script = ExtResource("1")
 matiere_neige = SubResource("neige")
+matiere_lac = ExtResource("2")
 
 [node name="Ciel" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -145,10 +142,10 @@ light_energy = 0.3
 shadow_enabled = true
 shadow_blur = 2.0
 directional_shadow_mode = 0
-directional_shadow_max_distance = 14.0
+directional_shadow_max_distance = 24.0
 
 [node name="Lac" type="MeshInstance3D" parent="."]
-material_override = SubResource("lac")
+material_override = ExtResource("2")
 mesh = SubResource("plan")
 
 [node name="Sol" type="StaticBody3D" parent="."]
@@ -157,17 +154,17 @@ mesh = SubResource("plan")
 shape = SubResource("sol")
 
 [node name="Souche" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0.3, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.3, -1.9)
 material_override = SubResource("ecorce")
 mesh = SubResource("souche")
 
 [node name="Chapeau" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0.6, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.6, -1.9)
 material_override = SubResource("neige")
 mesh = SubResource("chapeau")
 
 [node name="Lanterne" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0.65, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.65, -1.9)
 
 [node name="Base" type="MeshInstance3D" parent="Lanterne"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
@@ -220,28 +217,28 @@ mesh = SubResource("flamme")
 [node name="Lampe" type="OmniLight3D" parent="Lanterne"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.64, 0.9)
 light_color = Color(1, 0.6, 0.28, 1)
-light_energy = 1.7
+light_energy = 4.5
 shadow_enabled = true
 shadow_blur = 2.0
-omni_range = 7.5
-omni_attenuation = 1.2
+omni_range = 15.0
+omni_attenuation = 0.9
 
 [node name="Rappel" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.6, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 5.0, 1.0)
 light_color = Color(1, 0.7, 0.45, 1)
-light_energy = 0.9
-omni_range = 8.0
+light_energy = 4.5
+omni_range = 12.0
 
 [node name="Neige" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)
 material_override = SubResource("flocon")
 cast_shadow = 0
-amount = 220
-lifetime = 9.0
-preprocess = 9.0
+amount = 300
+lifetime = 12.0
+preprocess = 12.0
 mesh = SubResource("floconm")
 emission_shape = 3
-emission_box_extents = Vector3(5, 0.5, 4)
+emission_box_extents = Vector3(8, 0.5, 6)
 direction = Vector3(-0.4, -1, 0)
 spread = 20.0
 gravity = Vector3(0, 0, 0)

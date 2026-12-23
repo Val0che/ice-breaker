@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/sons.gd" id="1"]
 [ext_resource type="AudioStream" path="res://sons/coup_1.wav" id="s_coup_1"]
@@ -19,6 +19,10 @@
 [ext_resource type="AudioStream" path="res://sons/arrivee.wav" id="s_arrivee"]
 [ext_resource type="AudioStream" path="res://sons/vent.wav" id="s_vent"]
 
+[ext_resource type="AudioStream" path="res://sons/carillon.wav" id="s_carillon"]
+[ext_resource type="AudioStream" path="res://sons/gagne.wav" id="s_gagne"]
+[ext_resource type="AudioStream" path="res://sons/froid.wav" id="s_froid"]
+
 [node name="Sons" type="Node"]
 script = ExtResource("1")
 coups = Array[AudioStream]([ExtResource("s_coup_1"), ExtResource("s_coup_2"), ExtResource("s_coup_3"), ExtResource("s_coup_4")])
@@ -29,4 +33,7 @@ critique = ExtResource("s_critique")
 piece = ExtResource("s_piece")
 souffle = ExtResource("s_souffle")
 arrivee = ExtResource("s_arrivee")
+carillon = ExtResource("s_carillon")
+gagne = ExtResource("s_gagne")
+froid = ExtResource("s_froid")
 vent = ExtResource("s_vent")

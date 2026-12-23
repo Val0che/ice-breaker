@@ -9,6 +9,12 @@ enum Etat { REPOS, DESCENTE, PLANTE, REMONTEE }
 @export var reglages: ReglagesFrappe
 
 const POINTE := Vector3(0.0, 1.13, -0.6)
+const MAIN := Vector3(0.0, -1.6, 0.14)  ## Là où on tient le manche : tout tourne autour.
+const LEVEE: float = 16.0  ## Angle du piolet levé, en degrés.
+## Les matières du piolet (« Z Clip Scale » dans piolet.tscn) le dessinent toujours devant
+## la glace : la pointe ne disparaît jamais, quel que soit l'endroit visé.
+const DESSUS := Vector3(0.0, 1.0, 0.25)  ## Le côté opposé à la pointe, qui pique vers le bas.
+const MANCHE := Vector3(1.0, 0.25, 0.4)  ## Où part le manche : à droite, vers le joueur.
 const TEMPS_PLANTE: float = 0.05
 
 var _etat: Etat = Etat.REPOS
@@ -16,6 +22,7 @@ var _temps: float = 0.0
 var _depuis_coup: float = 10.0
 var _cible := Vector3(0.0, 1.0, 0.7)
 var _cible_douce := Vector3(0.0, 1.0, 0.7)
+var _pose := Basis(orientation(DESSUS, MANCHE))
 var _leve: float = 1.0  ## 1 = levé, 0 = planté
 var _leve_depart: float = 1.0
 var _tremble: float = 0.0
@@ -72,9 +79,16 @@ func _process(delta: float) -> void:
 	_placer()
 
 
+## Pose le piolet pour que sa pointe touche la cible, avec toujours la même orientation.
 func _placer() -> void:
-	var angle: float = deg_to_rad(lerpf(-58.0, 4.0, _leve)) + sin(_temps * 95.0) * _tremble * 0.05
-	var b: Basis = Basis(Vector3.UP, deg_to_rad(38.0)) * Basis(Vector3.RIGHT, angle)
-	var plante: Basis = Basis(Vector3.UP, deg_to_rad(38.0)) * Basis(Vector3.RIGHT, deg_to_rad(-58.0))
-	var pivot: Vector3 = _cible_douce - plante * POINTE
-	global_transform = Transform3D(b, pivot + Vector3(0.2, -0.02, 0.4) * _leve)
+	var main: Vector3 = _cible_douce - _pose * (POINTE - MAIN)
+	var angle: float = deg_to_rad(LEVEE) * _leve + sin(_temps * 95.0) * _tremble * 0.03
+	var b: Basis = _pose * Basis(Vector3.RIGHT, angle)
+	global_transform = Transform3D(b, main - b * MAIN + _pose.z * 0.12 * _leve)
+
+
+## L'orientation du piolet planté. C'est la même partout.
+static func orientation(dessus: Vector3, vers_manche: Vector3) -> Quaternion:
+	var manche: Vector3 = vers_manche.normalized()
+	var z: Vector3 = (dessus - manche * dessus.dot(manche)).normalized()
+	return Basis((-manche).cross(z), -manche, z).get_rotation_quaternion()
