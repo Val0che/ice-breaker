@@ -8,6 +8,7 @@ id = &"acier"
 nom = "Piolet d'acier"
 texte = "Solide et bien affûté."
 prix = 200
+prix_du_bois = 1.5
 puissance = 13.0
 critique = 0.08
 couleur_tete = Color(0.78, 0.82, 0.88, 1)

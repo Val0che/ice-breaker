@@ -6,7 +6,8 @@ extends Resource
 
 @export_group("Bois du feu")
 ## Prix du bois, à payer après chaque série de manches. Un prix par facture.
-@export var factures: Array[int] = [110]
+## C'est le chiffre à monter pour durcir, à baisser pour adoucir.
+@export var factures: Array[int] = [200]
 @export_range(1, 10) var manches_par_facture: int = 3
 
 @export_group("Cartes")
@@ -19,3 +20,8 @@ extends Resource
 @export_group("Magasin")
 ## Du premier outil au meilleur. Le premier est offert.
 @export var outils: Array[ReglagesOutil] = []
+
+
+## Le prix du bois pour cet outil, arrondi à la dizaine.
+func facture_avec(outil: ReglagesOutil, rang: int = 0) -> int:
+	return roundi(factures[mini(rang, factures.size() - 1)] * outil.prix_du_bois / 10.0) * 10

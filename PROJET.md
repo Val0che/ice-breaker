@@ -34,13 +34,15 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - Les solidités sont en dizaines (petit 20, moyen 50, gros 120, géant 300) pour avoir des piolets de force intermédiaire : 8, 13 et 20. À l'étape 2, le piolet valait 10.
 - Le vieux piolet garde les mêmes sons, secousses et cadence. Il demande 3, 7 et 15 coups au lieu de 2, 5 et 12. L'énergie passe de 31 à 34 pour que les gros blocs restent permis.
 - Les blocs géants n'apparaissent qu'avec assez de puissance : piolet de givre, ou cartes.
-- Facture de bois : 110 $ après la 3e manche. La rater arrête l'expédition.
+- Facture de bois après la 3e manche. La rater arrête l'expédition.
+- **Plus dur** (Valentin, 23 décembre 2026 : « un peu trop facile » à 110 $). Le bois coûte 200 $ avec le vieux piolet, 300 $ avec l'acier, 500 $ avec le givre. Un prix unique ne marchait pas : l'acier rapporte le double, donc il payait toujours. Le prix est écrit sur chaque piolet au magasin.
+- **Pour durcir ou adoucir** : `factures` dans `reglages/expedition.tres` change les trois prix d'un coup. `prix_du_bois`, dans la fiche d'un piolet, ne change que le sien.
 - Le chevalier est un pari. Le viser prend presque toute l'énergie, mais il rend 10 d'énergie, lâche des pièces et frappe avec nous jusqu'à la fin de la manche.
 - Après 12 secondes, le froid mord de plus en plus fort. Sans ça, Réaction + Soupe chaude donnait des manches de 2 minutes.
 - **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
-- **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 110 $ »), et la cagnotte à part, en bleu avec un coffre.
+- **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 200 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
-- Mesuré par robot, avec des cartes prises au hasard. Vieux piolet : 170 $ par expédition, facture payée 9 fois sur 12 en visant le chevalier, 10 sur 10 en l'ignorant. Piolet d'acier : 330 $, facture toujours payée. Un humain fera moins bien.
+- Mesuré par un robot qui prend ses cartes au hasard et vise le chevalier 7 fois sur 10. Bois payé 34 fois sur 90 avec le vieux piolet, 52 sur 75 avec l'acier, 17 sur 28 avec le givre.
 
 ### Étape 2
 

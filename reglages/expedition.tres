@@ -19,7 +19,7 @@
 [resource]
 script = ExtResource("1")
 etages = [ExtResource("2"), ExtResource("3"), ExtResource("4")]
-factures = Array[int]([110])
+factures = Array[int]([200])
 manches_par_facture = 3
 cartes = [ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")]
 choix = 3

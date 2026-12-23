@@ -22,7 +22,7 @@ func _ready() -> void:
 	for outil: ReglagesOutil in expedition.outils:
 		var fiche: FicheOutil = FICHE.instantiate()
 		_outils.add_child(fiche)
-		fiche.montrer(outil)
+		fiche.montrer(outil, expedition.facture_avec(outil))
 		fiche.choisi.connect(_sur_choix.bind(outil))
 		_fiches.append(fiche)
 	_depart.pressed.connect(func() -> void:

@@ -40,10 +40,13 @@ func gagner(combien: int) -> void:
 
 # --- La facture de bois du feu
 
-## La prochaine facture à payer.
+## La prochaine facture à payer, avec l'outil qu'on a pris.
 func facture() -> int:
-	var rang: int = ceili(float(numero) / reglages.manches_par_facture) - 1
-	return reglages.factures[mini(rang, reglages.factures.size() - 1)]
+	return reglages.facture_avec(outil, _rang_facture())
+
+
+func _rang_facture() -> int:
+	return ceili(float(numero) / reglages.manches_par_facture) - 1
 
 
 ## Combien de manches il reste à jouer avant de payer, celle-ci comprise.

@@ -9,6 +9,9 @@ extends Resource
 ## Pris dans la cagnotte. 0 = on l'a dès le début.
 @export_range(0, 5000) var prix: int = 0
 
+## Multiplie le prix du bois : un meilleur piolet va plus loin, là où le bois est plus cher.
+@export_range(0.5, 20.0, 0.1) var prix_du_bois: float = 1.0
+
 @export_group("Coup")
 ## Ce qu'un coup enlève à un bloc. Un petit bloc a 20 de solidité, un gros 120.
 @export_range(1.0, 100.0) var puissance: float = 8.0
