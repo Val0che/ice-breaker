@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 		_coup_en_attente = false
 		_affichage.cacher_bloc_vise()
 	else:
-		_piolet.viser(visee["point"])
+		_piolet.viser(visee["point"], (visee["bloc"] as Bloc).dehors(visee["point"]))
 		_montrer_bloc_vise(visee["bloc"])
 		if (_bouton_tenu or _coup_en_attente) and _piolet.frapper():
 			_coup_en_attente = false

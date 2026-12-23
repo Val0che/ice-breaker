@@ -9,6 +9,8 @@ enum Etat { REPOS, DESCENTE, PLANTE, REMONTEE }
 @export var reglages: ReglagesFrappe
 
 const POINTE := Vector3(0.0, 1.13, -0.6)
+const MAIN := Vector3(0.0, -1.6, 0.14)  ## Là où on tient le manche : tout tourne autour.
+const LEVEE: float = 16.0  ## Angle du piolet levé, en degrés.
 const TEMPS_PLANTE: float = 0.05
 
 var _etat: Etat = Etat.REPOS
@@ -16,13 +18,22 @@ var _temps: float = 0.0
 var _depuis_coup: float = 10.0
 var _cible := Vector3(0.0, 1.0, 0.7)
 var _cible_douce := Vector3(0.0, 1.0, 0.7)
+var _pose_voulue := Quaternion.IDENTITY
+var _pose := Quaternion.IDENTITY
 var _leve: float = 1.0  ## 1 = levé, 0 = planté
 var _leve_depart: float = 1.0
 var _tremble: float = 0.0
 
 
-func viser(point: Vector3) -> void:
+func _ready() -> void:
+	_pose_voulue = pose_pour(Vector3.UP)
+	_pose = _pose_voulue
+
+
+## « dehors » : la direction qui sort du bloc à cet endroit.
+func viser(point: Vector3, dehors: Vector3) -> void:
 	_cible = point
+	_pose_voulue = pose_pour(dehors)
 
 
 ## Renvoie vrai si le coup part. Il faut que la cadence soit écoulée.
@@ -48,6 +59,7 @@ func _process(delta: float) -> void:
 			var k: float = clampf(_temps / reglages.descente, 0.0, 1.0)
 			_leve = _leve_depart * (1.0 - k * k)
 			_cible_douce = _cible_douce.lerp(_cible, k)
+			_pose = _pose.slerp(_pose_voulue, k)
 			if k >= 1.0:
 				_etat = Etat.PLANTE
 				_temps = 0.0
@@ -68,13 +80,25 @@ func _process(delta: float) -> void:
 			_leve = 1.0 + sin(Time.get_ticks_msec() * 0.0022) * 0.025
 	if _etat == Etat.REPOS or _etat == Etat.REMONTEE:
 		_cible_douce = _cible_douce.lerp(_cible, 1.0 - exp(-delta * 16.0))
+		_pose = _pose.slerp(_pose_voulue, 1.0 - exp(-delta * 16.0))
 	_tremble *= exp(-delta * 16.0)
 	_placer()
 
 
+## Pose le piolet pour que sa pointe touche la cible, et que tout le reste soit hors du bloc.
 func _placer() -> void:
-	var angle: float = deg_to_rad(lerpf(-58.0, 4.0, _leve)) + sin(_temps * 95.0) * _tremble * 0.05
-	var b: Basis = Basis(Vector3.UP, deg_to_rad(38.0)) * Basis(Vector3.RIGHT, angle)
-	var plante: Basis = Basis(Vector3.UP, deg_to_rad(38.0)) * Basis(Vector3.RIGHT, deg_to_rad(-58.0))
-	var pivot: Vector3 = _cible_douce - plante * POINTE
-	global_transform = Transform3D(b, pivot + Vector3(0.2, -0.02, 0.4) * _leve)
+	var plante := Basis(_pose)
+	var main: Vector3 = _cible_douce - plante * (POINTE - MAIN)
+	var angle: float = deg_to_rad(LEVEE) * _leve + sin(_temps * 95.0) * _tremble * 0.03
+	var b: Basis = plante * Basis(Vector3.RIGHT, angle)
+	global_transform = Transform3D(b, main - b * MAIN + plante.z * 0.12 * _leve)
+
+
+## L'orientation du piolet planté : la tête du côté libre, le manche vers le joueur.
+static func pose_pour(dehors: Vector3) -> Quaternion:
+	var libre: Vector3 = (dehors + Vector3(0.0, 0.6, 0.3)).normalized()
+	var manche: Vector3 = Vector3(0.65, 0.3, 0.75)
+	manche = (manche - libre * manche.dot(libre)).normalized()
+	manche = (manche + libre * 0.45).normalized()
+	var z: Vector3 = (libre - manche * libre.dot(manche)).normalized()
+	return Basis((-manche).cross(z), -manche, z).get_rotation_quaternion()

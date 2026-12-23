@@ -32,6 +32,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Plus d'objectif en $** (décision de Valentin, 23 décembre 2026, qui remplace les objectifs du brief). Seule l'énergie termine la manche ; on ne peut pas la perdre.
 - **Pour l'étape 3 : la facture de bois du feu** (décision de Valentin, 23 décembre 2026). Toutes les 3 manches, il faut payer le bois, de plus en plus cher. Si on ne peut pas, l'expédition s'arrête. Il faut donc choisir entre acheter des cartes et garder de quoi payer. Rater un aventurier ne fait plus perdre : on continue sans lui. Cette facture remplace les objectifs par étage.
 - **Vue aérienne** (demande de Valentin, 23 décembre 2026), avec Bills Must Be Paid comme modèle : caméra à 60°, tout le lac à l'écran, 10 places de blocs. Pour changer l'angle : nœud `Camera` dans `scenes/principal.tscn`.
+- Le piolet s'oriente selon l'endroit visé : la pointe touche la glace, la tête et le manche restent dehors (`pose_pour` dans `piolet.gd`).
 - Vue de haut, la glace a moins de neige dessus pour qu'on voie les pièces, et le lac est lisse pour que les blocs ressortent.
 - La finesse de l'image ne descend plus sous 70 %, et remonte quand l'ordinateur suit.
 - Le défi d'une manche est de battre son record.
