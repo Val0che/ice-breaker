@@ -34,6 +34,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Un écran d'accueil et une page magasin** (demande de Valentin, 23 décembre 2026). Le jeu s'ouvre sur l'accueil : Jouer, Magasin d'outils, Recommencer à zéro (s'il y a quelque chose à effacer), Quitter (sauf dans un navigateur). « Jouer » part tout de suite avec l'outil en main. Après une expédition, on arrive au magasin.
 - Pas de bouton « Options » : les réglages et la musique viennent à l'étape 5, et un bouton ne doit jamais mener à rien.
 - Au magasin, les outils sont accrochés au mur en 3D. Cliquer un outil qu'on a déjà le prend en main ; cliquer un autre le montre de près, avec son prix. Ses chiffres sont verts s'ils sont meilleurs que ceux de l'outil en main, rouges sinon. Les pièces sur le comptoir suivent la cagnotte (une pièce pour 20 $).
+- **Échap ouvre un menu pendant l'expédition** (demande de Valentin, 23 décembre 2026) : Reprendre, Retour à l'accueil, Quitter le jeu (sauf dans un navigateur). Tout s'arrête, même le froid. Partir arrête l'expédition, et l'argent déjà gagné va dans la cagnotte, comme quand on perd.
 - Pour recadrer l'accueil : déplacer la caméra `VueAccueil` dans `scenes/principal.tscn`.
 
 - **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.
@@ -106,6 +107,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `magasin.gd` | La page du magasin : choisir un outil, l'acheter, partir. |
 | `atelier.gd` | La boutique en 3D : les outils au mur et les pièces sur le comptoir. |
 | `etiquette_outil.gd`, `fiche_outil.gd` | L'étiquette de prix d'un outil, et la fiche avec ses qualités. |
+| `pause.gd` | Le menu en jeu, avec Échap. |
 | `voile.gd` | Le fondu au noir quand on change de lieu. |
 | `choix_cartes.gd`, `fiche_carte.gd` | Le choix entre deux étages, et une carte à l'écran. |
 | `icone_carte.gd` | Dessine le symbole de chaque carte. |

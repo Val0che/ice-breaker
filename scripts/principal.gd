@@ -17,6 +17,7 @@ var _fin_arret: int = 0
 var _attente_resultat: float = -1.0
 var _dernier_bloc: Bloc
 var _affilee: int = 0  ## Coups de suite sur le même bloc.
+var _a_verser: bool = false  ## L'argent de la manche n'est pas encore dans la cagnotte.
 var _chaine: int = 0  ## Blocs cassés par la réaction en cours.
 var _fin_chaine: int = 0
 
@@ -36,6 +37,7 @@ var _fin_chaine: int = 0
 @onready var _magasin: Magasin = $Magasin
 @onready var _eau: Node3D = $Eau
 @onready var _voile: Voile = $Voile
+@onready var _pause: Pause = $Pause
 @onready var _choix: ChoixCartes = $ChoixCartes
 @onready var _bilan: Bilan = $Bilan
 @onready var _bourse: Bourse = $Bourse
@@ -64,11 +66,27 @@ func _ready() -> void:
 	_choix.carte_prise.connect(_sur_carte_prise)
 	_choix.continuer.connect(_etage_suivant)
 	_bilan.continuer.connect(_voile.passer.bind(_aller_au_magasin))
+	_pause.ouverte.connect(func() -> void: _bouton_tenu = false)
+	_pause.accueil.connect(_voile.passer.bind(_abandonner.bind(_aller_a_l_accueil)))
+	_pause.quitter.connect(_abandonner.bind(get_tree().quit))
 	_aller_a_l_accueil()
+
+
+## On s'en va en pleine expédition : on garde l'argent déjà gagné, comme quand on perd.
+func _abandonner(ensuite: Callable) -> void:
+	if _a_verser:
+		var en_route: int = _pieces.en_vol()  # celles qui n'ont pas encore atteint la caisse
+		_expedition.gagner(en_route)
+		_sauvegarde.verser(_manche.pieces + en_route)
+		_a_verser = false
+	_sauvegarde.noter_record(_expedition.recolte)
+	ensuite.call()
 
 
 ## Range tout ce qui reste d'une manche.
 func _ranger() -> void:
+	_pause.permise = false
+	_attente_resultat = -1.0
 	_accueil.fermer()
 	_magasin.fermer()
 	_bilan.fermer()
@@ -88,7 +106,7 @@ func _aller_a_l_accueil() -> void:
 	_champ.exposer(captif, CAP_ACCUEIL)
 	_aventurier.geler(captif)
 	_camera.aller(_vue_accueil.global_transform, _vue_accueil.fov)
-	_accueil.ouvrir()
+	_accueil.ouvrir(0.0)  # personne ne tape encore : le menu répond tout de suite
 	_bourse.au_magasin(_sauvegarde.cagnotte)
 
 
@@ -149,6 +167,8 @@ func _commencer_manche() -> void:
 	_affilee = 0
 	_outil.show()
 	_decor.chaleur = 1.0
+	_a_verser = true
+	_pause.permise = true
 	_manche.preparer(_expedition.energie_max())
 	_affichage.debut(_expedition)
 	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
@@ -354,7 +374,7 @@ func _declencher_cartes(bloc: Bloc, centre: Vector3) -> void:
 		_flotter("Réaction ×%d" % (_chaine + 1), centre + Vector3.UP * 0.5, Affichage.OR, mini(28 + _chaine * 5, 64))
 	var cibles: Array[Bloc] = _champ.voisins(bloc, _expedition.reglages.rayon_reaction)
 	# Un petit délai, pour qu'on voie la casse courir de bloc en bloc.
-	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+	get_tree().create_timer(0.09, false).timeout.connect(func() -> void:
 		for b: Bloc in cibles:
 			_frapper_de_loin(b, centre, degats))
 
@@ -399,6 +419,7 @@ func _attendre_resultat(delta: float) -> void:
 	_decor.chaleur = 1.0  # le feu se ravive, prêt pour la suite
 	# La cagnotte est remplie tout de suite : fermer le jeu ne fait rien perdre.
 	_sauvegarde.verser(_manche.pieces)
+	_a_verser = false
 	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
 	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
 	if _expedition.manches_avant_facture() == 1:

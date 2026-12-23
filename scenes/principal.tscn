@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/accueil.tscn" id="29"]
 [ext_resource type="PackedScene" path="res://scenes/atelier.tscn" id="30"]
 [ext_resource type="Script" path="res://scripts/voile.gd" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/pause.tscn" id="32"]
 
 [sub_resource type="FastNoiseLite" id="n"]
 seed = 9
@@ -126,6 +127,8 @@ atelier = NodePath("../Atelier")
 [node name="Bilan" parent="." instance=ExtResource("24")]
 
 [node name="Bourse" parent="." instance=ExtResource("25")]
+
+[node name="Pause" parent="." instance=ExtResource("32")]
 
 [node name="Sons" parent="." instance=ExtResource("8")]
 

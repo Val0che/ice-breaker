@@ -45,6 +45,7 @@ func _changer(sens: int) -> void:
 
 func _notification(what: int) -> void:
 	# Un onglet mis de côté tourne au ralenti : ce n'est pas la faute de l'ordinateur.
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	# Le menu de pause non plus.
+	if what == NOTIFICATION_UNPAUSED or what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_images = 0
 		_debut = Time.get_ticks_msec() + 1000
