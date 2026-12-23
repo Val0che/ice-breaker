@@ -11,7 +11,7 @@
 script = ExtResource("1")
 id = &"maillet"
 nom = "Maillet en caoutchouc"
-texte = "Boing ! Léger et rapide, il rebondit sur la glace."
+texte = "Léger et rapide, il rebondit sur la glace."
 prix = 0
 puissance = 8.0
 critique = 0.05
@@ -23,7 +23,7 @@ rebond = 0.45
 arret_impact = 0.04
 secousse = 0.7
 eclats = 0.6
-tremblement = 2.2
+tremblement = 1.0
 fissures = 0.5
 modele = ExtResource("2")
 sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

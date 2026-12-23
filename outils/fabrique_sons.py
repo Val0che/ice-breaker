@@ -149,17 +149,13 @@ for _ in range(75):
     i = H.integers(0, n - len(c)); s[i:i + len(c)] += c
 ecrit("feu", s, .6, stereo=True)
 
-# Maillet en caoutchouc : un choc mou, puis un « boing » dont la note tremblote
+# Maillet en caoutchouc : un choc mat, court et discret. Pas de note qui dure, car on l'entend des centaines de fois
 for i in range(4):
-    d = .34; t = temps(d); s = np.zeros(int(.4 * SR))
-    f = H.uniform(150, 172) * (1 + .55 * np.exp(-t * 60)) * (1 + .22 * np.exp(-t * 9) * np.sin(2 * np.pi * 15 * t))
-    phase = 2 * np.pi * np.cumsum(f) / SR
-    boing = (np.sin(phase) + .35 * np.sin(2 * phase) + .12 * np.sin(3 * phase)) * np.exp(-t * 11) * np.minimum(1, t / .003)
-    pose(s, boing, 0, 1.0)
-    pose(s, coup_sourd(190, 70, .12), 0, 1.0)
-    pose(s, filtre(bruit(.03) * np.exp(-temps(.03) * 150), 1100, "lowpass"), 0, 1.6)
-    pose(s, craquements(.08, 5), .006, .22)
-    ecrit(f"maillet_{i + 1}", espace(s, .08, .3), .8)
+    s = np.zeros(int(.16 * SR))
+    pose(s, coup_sourd(H.uniform(135, 155), 68, .09), 0, 1.0)
+    pose(s, filtre(bruit(.05) * np.exp(-temps(.05) * 110), [180, 850], "bandpass"), 0, 1.3)
+    pose(s, craquements(.05, 5), .004, .12)
+    ecrit(f"maillet_{i + 1}", espace(s, .05, .12), .55)
 
 # Marteau : claquement sec, acier qui tinte, et la glace qui se fend franchement
 for i in range(4):

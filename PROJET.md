@@ -21,7 +21,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `reglages/aventuriers/chevalier.tres` : vitesse à laquelle la glace se referme, énergie rendue, force du chevalier.
 - `reglages/manche.tres` : énergie, coût d'un coup, coût d'un coup par terre, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
-- `reglages/banquise.tres` : comment la glace bouge sur l'eau, et combien les blocs voisins sautent. « Force » règle tout d'un coup, 0 l'arrête.
+- `reglages/banquise.tres` : comment la glace bouge sur l'eau. « Force » règle tout d'un coup, 0 l'arrête.
 - `reglages/frappe.tres` : ce qui est commun à tous les outils (ralenti, secousses, éclats).
 - `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
@@ -32,7 +32,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.
 - Faits : maillet et marteau. Le maillet a la puissance (8) et la cadence de l'ancien vieux piolet. Le marteau a 11, comme l'ancien piolet d'acier, mais il est plus lent (0,5 s entre deux coups au lieu de 0,38). En vérification courte (25 parties par outil), le robot paie le bois 1 fois sur 4 au maillet et presque 9 fois sur 10 au marteau.
 - Les anciens piolets achetés sont remboursés dans la cagnotte au premier lancement (`REPRIS` dans `sauvegarde.gd`).
-- **La banquise penche nettement et les blocs voisins sursautent quand un bloc casse** (Valentin ne voyait pas le premier réglage, 23 décembre 2026). Un petit bloc la fait pencher d'environ 2,5° au lieu de 0,5°. La mer suit un peu la glace, sinon l'eau passerait par-dessus.
+- **La banquise bouge très légèrement, et les blocs voisins ne sautent pas** (décision de Valentin, 23 décembre 2026). Un mouvement plus fort, avec sursaut des blocs, a été essayé : il donne le mal de mer. Ne pas y revenir.
+- **Le maillet fait un choc mat et discret** (23 décembre 2026) : le « boing » du premier essai devenait insupportable à la longue. Un son de coup doit rester court, sans note qui dure.
 
 - **Magasin d'outils au début du jeu** (demande de Valentin, 23 décembre 2026) : on commence avec un vieux piolet faible et on en achète de meilleurs.
 - *À confirmer par Valentin* : tout l'argent gagné dans une expédition, même ratée ou dépensé en cartes, va aussi dans une cagnotte gardée d'une partie à l'autre. Elle remplace les braises du brief. L'argent en poche repart à 0.

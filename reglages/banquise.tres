@@ -5,13 +5,10 @@
 [resource]
 script = ExtResource("1")
 force = 1.0
-inclinaison = 6.5
-enfoncement = 0.3
-inclinaison_max = 6.5
-arrivee = 0.1
-sursaut = 0.5
-portee_sursaut = 7.0
-vitesse_vague = 22.0
-duree = 1.5
+inclinaison = 2.2
+enfoncement = 0.12
+inclinaison_max = 3.5
+arrivee = 0.3
+duree = 1.7
 calme = 0.25
 houle = 0.25

@@ -270,7 +270,6 @@ func _sur_casse(centre: Vector3, bloc: Bloc) -> void:
 	_camera.secouer(a * frappe.secousse, Vector3(0, -0.5, 0.6))
 	_camera.coup_de_zoom(3.0 * a * a)
 	_banquise.pousser(centre, a)
-	_banquise.faire_sursauter(_champ.tous(), bloc.global_position, a)
 	var ralenti: float = frappe.ralenti_casse * clampf((a - 0.45) / 0.55, 0.0, 1.3)
 	_fin_ralenti = maxi(_fin_ralenti, Time.get_ticks_msec() + roundi(ralenti * 1000.0))
 	if bloc == _champ.captif:
@@ -313,7 +312,7 @@ func _declencher_cartes(bloc: Bloc, centre: Vector3) -> void:
 func _sur_bloc_pose(bloc: Bloc) -> void:
 	var a: float = bloc.reglages.ampleur()
 	_sons.arrivee_bloc(a)
-	_banquise.pousser(bloc.global_position, a * _banquise.reglages.arrivee)
+	_banquise.pousser(bloc.global_position, a * sqrt(_banquise.reglages.arrivee))
 	_eclats.anneau(bloc.global_position, a)
 	_camera.secouer(0.4 * a * a * frappe.secousse, Vector3(0, -1.0, 0))
 

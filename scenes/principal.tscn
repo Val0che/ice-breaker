@@ -61,10 +61,9 @@ material_override = SubResource("eau")
 cast_shadow = 0
 mesh = SubResource("mer")
 
-[node name="Banquise" type="Node3D" parent="." node_paths=PackedStringArray("eau")]
+[node name="Banquise" type="Node3D" parent="."]
 script = ExtResource("26")
 reglages = ExtResource("27")
-eau = NodePath("../Eau")
 
 [node name="Decor" parent="Banquise" instance=ExtResource("3")]
 
