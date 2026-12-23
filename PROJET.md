@@ -37,7 +37,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - Les blocs géants n'apparaissent qu'avec assez de puissance : piolet de givre, ou cartes.
 - Facture de bois après la 3e manche. La rater arrête l'expédition.
 - **Le bois a un seul prix, le même pour tous les piolets** (décision de Valentin, 23 décembre 2026). Le faire payer plus cher avec un meilleur piolet « ne fait pas de sens ». Un meilleur piolet rend donc l'expédition plus facile : c'est la récompense de l'achat.
-- Prix : 200 $, après « un peu trop facile » à 110 $. Niveau à confirmer par Valentin.
+- Prix : 200 $, après « un peu trop facile » à 110 $. Confirmé par Valentin le 23 décembre 2026, après l'avoir atteint avec Réaction et Bouillotte. Il finissait avant autour de 150 $ avec le vieux piolet.
 - La difficulté viendra des factures suivantes, de plus en plus chères, quand l'expédition sera plus longue (étape 4).
 - **Pour durcir ou adoucir** : `factures` dans `reglages/expedition.tres`.
 - Le chevalier est un pari. Le viser prend presque toute l'énergie, mais il rend 10 d'énergie, lâche des pièces et frappe avec nous jusqu'à la fin de la manche.
@@ -45,7 +45,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
 - **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 200 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
-- **Une carte seule aide un peu, c'est la combinaison qui devient forte.** Valentin (23 décembre 2026) trouvait que les premières cartes rendaient le jeu trop facile. Une seule carte prise après l'étage 1 rapportait de 10 à 80 $ de plus sur les étages 2 et 3 (70 $ sans carte) ; c'est maintenant de 13 à 52 $. Baissées : Piolet lourd 4 → 2, Acharnement 2 → 1 (et 5 coups au plus au lieu de 8), Réaction 15 → 12. Montées : Œil d'expert 25 → 50 %, Coup précis 15 → 20 %, Bouillotte 6 → 8, Tison 2 → 3. Soupe chaude n'a pas changé.
+- **Une carte seule aide un peu, c'est la combinaison qui devient forte.** Valentin (23 décembre 2026) trouvait que les premières cartes rendaient le jeu trop facile. Une seule carte prise après l'étage 1 rapportait de 10 à 80 $ de plus sur les étages 2 et 3 (70 $ sans carte) ; c'est maintenant de 13 à 52 $. Baissées : Piolet lourd 4 → 2, Acharnement 2 → 1 (et 5 coups au plus au lieu de 8), Réaction 15 → 12. Montées : Œil d'expert 25 → 50 %, Coup précis 15 → 20 %, Bouillotte 6 → 8, Tison 2 → 3. Soupe chaude 1 → 2 par bloc.
+- **Soupe chaude et Réaction : un seul exemplaire de chacune** (accord de Valentin, 23 décembre 2026). Soupe chaude était trop faible à 1. Mais deux Réactions avec Soupe chaude rapportaient environ 500 $ en deux étages.
 - Avec une seule carte, le robot ne paie presque jamais le bois au vieux piolet : il faut en combiner plusieurs.
 - **La banquise flotte** (idée de Valentin, 23 décembre 2026) : la mer entoure la glace. Quand un bloc casse, elle s'enfonce et penche de ce côté, puis se balance et se calme en 3 secondes environ. Un gros bloc la penche de 2 degrés, un petit à peine. Tout ce qui est posé dessus est rangé sous `Banquise` dans `principal.tscn`.
 - **« Recommencer à zéro »** au magasin efface la cagnotte, les piolets et le record, après une confirmation. Le bouton n'apparaît que s'il y a quelque chose à effacer.
