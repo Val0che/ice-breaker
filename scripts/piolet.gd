@@ -94,10 +94,12 @@ func _placer() -> void:
 	global_transform = Transform3D(b, main - b * MAIN + plante.z * 0.12 * _leve)
 
 
-## L'orientation du piolet planté : la tête du côté libre, le manche vers le joueur.
+## L'orientation du piolet planté : la tête du côté libre, le manche vers la droite.
 static func pose_pour(dehors: Vector3) -> Quaternion:
 	var libre: Vector3 = (dehors + Vector3(0.0, 0.6, 0.3)).normalized()
-	var manche: Vector3 = Vector3(0.65, 0.3, 0.75)
+	# Le manche part vers la droite. Cette direction pointe un peu vers le bas pour ne
+	# jamais se confondre avec « libre », sinon le piolet se retournerait d'un coup.
+	var manche := Vector3(1.0, -0.1, 0.25)
 	manche = (manche - libre * manche.dot(libre)).normalized()
 	manche = (manche + libre * 0.45).normalized()
 	var z: Vector3 = (libre - manche * libre.dot(manche)).normalized()
