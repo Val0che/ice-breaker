@@ -1,0 +1,54 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
+[ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/decor.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/bloc.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/piolet.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/effets.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/caisse.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/sons.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/camera_jeu.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/pieces.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/rendu_pieces.gd" id="11"]
+[ext_resource type="Material" path="res://reglages/matiere_or.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/qualite_auto.gd" id="13"]
+
+[node name="Principal" type="Node3D"]
+script = ExtResource("1")
+frappe = ExtResource("2")
+
+[node name="Decor" parent="." instance=ExtResource("3")]
+
+[node name="Bloc" parent="." instance=ExtResource("4")]
+
+[node name="Piolet" parent="." instance=ExtResource("5")]
+
+[node name="Caisse" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.906, 0, 0.423, 0, 1, 0, -0.423, 0, 0.906, -1.5, 0, 0.95)
+
+[node name="PiecesLibres" type="Node3D" parent="." node_paths=PackedStringArray("caisse")]
+script = ExtResource("10")
+caisse = NodePath("../Caisse")
+
+[node name="EnVol" type="MultiMeshInstance3D" parent="PiecesLibres"]
+material_override = ExtResource("12")
+custom_aabb = AABB(-10, -1, -10, 20, 12, 20)
+script = ExtResource("11")
+
+[node name="Tas" type="MultiMeshInstance3D" parent="PiecesLibres"]
+material_override = ExtResource("12")
+script = ExtResource("11")
+
+[node name="Effets" parent="." instance=ExtResource("6")]
+
+[node name="Sons" parent="." instance=ExtResource("8")]
+
+[node name="QualiteAuto" type="Node" parent="."]
+script = ExtResource("13")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9744, 0.2250, 0, -0.2250, 0.9744, -0.15, 2.15, 5.6)
+fov = 34.0
+current = true
+script = ExtResource("9")

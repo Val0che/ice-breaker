@@ -1,0 +1,32 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/sons.gd" id="1"]
+[ext_resource type="AudioStream" path="res://sons/coup_1.wav" id="s_coup_1"]
+[ext_resource type="AudioStream" path="res://sons/coup_2.wav" id="s_coup_2"]
+[ext_resource type="AudioStream" path="res://sons/coup_3.wav" id="s_coup_3"]
+[ext_resource type="AudioStream" path="res://sons/coup_4.wav" id="s_coup_4"]
+[ext_resource type="AudioStream" path="res://sons/morceau_1.wav" id="s_morceau_1"]
+[ext_resource type="AudioStream" path="res://sons/morceau_2.wav" id="s_morceau_2"]
+[ext_resource type="AudioStream" path="res://sons/morceau_3.wav" id="s_morceau_3"]
+[ext_resource type="AudioStream" path="res://sons/casse_1.wav" id="s_casse_1"]
+[ext_resource type="AudioStream" path="res://sons/casse_2.wav" id="s_casse_2"]
+[ext_resource type="AudioStream" path="res://sons/tinte_1.wav" id="s_tinte_1"]
+[ext_resource type="AudioStream" path="res://sons/tinte_2.wav" id="s_tinte_2"]
+[ext_resource type="AudioStream" path="res://sons/tinte_3.wav" id="s_tinte_3"]
+[ext_resource type="AudioStream" path="res://sons/critique.wav" id="s_critique"]
+[ext_resource type="AudioStream" path="res://sons/piece.wav" id="s_piece"]
+[ext_resource type="AudioStream" path="res://sons/souffle.wav" id="s_souffle"]
+[ext_resource type="AudioStream" path="res://sons/arrivee.wav" id="s_arrivee"]
+[ext_resource type="AudioStream" path="res://sons/vent.wav" id="s_vent"]
+
+[node name="Sons" type="Node"]
+script = ExtResource("1")
+coups = Array[AudioStream]([ExtResource("s_coup_1"), ExtResource("s_coup_2"), ExtResource("s_coup_3"), ExtResource("s_coup_4")])
+morceaux = Array[AudioStream]([ExtResource("s_morceau_1"), ExtResource("s_morceau_2"), ExtResource("s_morceau_3")])
+casses = Array[AudioStream]([ExtResource("s_casse_1"), ExtResource("s_casse_2")])
+tintes = Array[AudioStream]([ExtResource("s_tinte_1"), ExtResource("s_tinte_2"), ExtResource("s_tinte_3")])
+critique = ExtResource("s_critique")
+piece = ExtResource("s_piece")
+souffle = ExtResource("s_souffle")
+arrivee = ExtResource("s_arrivee")
+vent = ExtResource("s_vent")

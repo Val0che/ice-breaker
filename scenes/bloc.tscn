@@ -1,0 +1,19 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="1"]
+[ext_resource type="Resource" path="res://reglages/bloc.tres" id="2"]
+[ext_resource type="Material" path="res://reglages/matiere_glace.tres" id="3"]
+[ext_resource type="Material" path="res://reglages/matiere_or.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/rendu_pieces.gd" id="5"]
+
+[node name="Bloc" type="Node3D"]
+script = ExtResource("1")
+reglages = ExtResource("2")
+
+[node name="Glace" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3")
+cast_shadow = 0
+
+[node name="Pieces" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("4")
+script = ExtResource("5")
