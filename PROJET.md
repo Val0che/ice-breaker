@@ -13,7 +13,7 @@ Ouvrir le projet dans Godot 4.8, puis F5 (sur Mac : Cmd + B). Clic, ou clic main
 
 Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
-- `reglages/manche.tres` : objectif, énergie, coût d'un coup, froid.
+- `reglages/manche.tres` : énergie, coût d'un coup, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
 - `reglages/frappe.tres` : cadence, critique, arrêt à l'impact, ralenti, secousses, éclats.
 - `scenes/champ.tscn` : les 7 places où tombent les blocs. On peut les déplacer à la souris.
@@ -22,16 +22,18 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 ### Étape 2
 
-- Valeurs du prototype : 31 d'énergie, 1 par coup, 0,4 par seconde de froid, objectif 15 $. Blocs : 2 coups / 2 $, 5 / 6 $, 12 / 17 $, 30 / 50 $.
+- Valeurs du prototype : 31 d'énergie, 1 par coup, 0,4 par seconde de froid. Blocs : 2 coups / 2 $, 5 / 6 $, 12 / 17 $, 30 / 50 $.
 - Le gros bloc est exactement celui de l'étape 1.
 - Le géant existe mais n'apparaît pas encore : il demanderait 30 coups, soit plus de 45 % de l'énergie.
 - Le froid ne commence qu'au premier coup. Frapper dans le vide ne coûte rien (dans le prototype, 0,5).
 - Une pièce compte quand elle tombe dans la caisse. À 0 d'énergie, on attend les dernières pièces avant le résultat.
 - Il y a toujours au moins un gros bloc au départ.
 - La lanterne faiblit et le givre gagne l'écran quand l'énergie baisse.
-- Le double de l'objectif est annoncé, mais ne donne rien avant les cartes (étape 3).
+- **Plus d'objectif en $** (décision de Valentin, 23 décembre 2026, qui remplace les objectifs du brief). Seule l'énergie termine la manche ; on ne peut pas la perdre.
+- **Pour l'étape 3 : la facture de bois du feu** (décision de Valentin, 23 décembre 2026). Toutes les 3 manches, il faut payer le bois, de plus en plus cher. Si on ne peut pas, l'expédition s'arrête. Il faut donc choisir entre acheter des cartes et garder de quoi payer. Rater un aventurier ne fait plus perdre : on continue sans lui. Cette facture remplace les objectifs par étage.
+- Le défi d'une manche est de battre son record.
 - Le record s'efface quand on ferme le jeu : la sauvegarde est à l'étape 5.
-- Mesuré sur 75 manches jouées par un robot : une manche dure 10 s et rapporte 28 à 43 $. Avec un objectif de 15 $, on ne peut donc presque pas perdre. À 36 $, le choix des blocs compte : en médiane, 38 $ en visant les gros, 33 $ en visant les petits.
+- Mesuré sur 75 manches jouées par un robot : une manche dure 10 s et rapporte 28 à 43 $. En médiane, 38 $ en visant les gros blocs, 33 $ en visant les petits.
 
 ### Étape 1
 
@@ -46,10 +48,10 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | Fichier | Ce qu'il fait |
 |---|---|
 | `principal.gd` | Relie la souris, le piolet, les blocs, la manche, les effets et les sons. |
-| `manche.gd` | Tient les règles : énergie, pièces, objectif, fin. |
+| `manche.gd` | Tient les règles : énergie, pièces, record, fin. |
 | `champ.gd` | Choisit la taille des blocs, les fait tomber et trouve celui qu'on vise. |
 | `emplacement.gd` | Marque une place où un bloc peut tomber. |
-| `affichage.gd` | Écrit l'objectif, l'énergie, le bloc visé et le résultat. |
+| `affichage.gd` | Écrit les pièces, l'énergie, le bloc visé et le résultat. |
 | `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. |
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
 | `piolet.gd` | Anime le geste : descendre, rester planté, remonter. |

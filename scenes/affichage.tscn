@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/affichage.gd" id="1"]
 [ext_resource type="FontFile" path="res://polices/LilitaOne-Regular.ttf" id="2"]
@@ -39,13 +39,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.02, 0.05, 0.12, 0.7)
-
-[sub_resource type="StyleBoxFlat" id="or"]
-bg_color = Color(1, 0.76, 0.3, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="chaud"]
 bg_color = Color(1, 0.62, 0.24, 1)
@@ -124,7 +117,7 @@ layout_mode = 0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="Objectif" type="VBoxContainer" parent="Ecran"]
+[node name="Recolte" type="VBoxContainer" parent="Ecran"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -135,7 +128,7 @@ offset_right = 260.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Titre" type="Label" parent="Ecran/Objectif"]
+[node name="Titre" type="Label" parent="Ecran/Recolte"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -143,25 +136,13 @@ theme_override_font_sizes/font_size = 30
 text = ""
 horizontal_alignment = 1
 
-[node name="Compte" type="Label" parent="Ecran/Objectif"]
+[node name="Compte" type="Label" parent="Ecran/Recolte"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 64
 text = ""
 horizontal_alignment = 1
-
-[node name="BarrePieces" type="ProgressBar" parent="Ecran/Objectif"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 18)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/background = SubResource("rail")
-theme_override_styles/fill = SubResource("or")
-max_value = 15.0
-step = 0.001
-show_percentage = false
 
 [node name="Energie" type="VBoxContainer" parent="Ecran"]
 unique_name_in_owner = true
@@ -216,6 +197,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Resultat" type="Label" parent="Ecran/Panneau/Cadre/Lignes"]
+modulate = Color(1, 0.79, 0.36, 1)
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

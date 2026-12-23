@@ -8,7 +8,6 @@
 
 [resource]
 script = ExtResource("1")
-objectif = 15
 energie = 31.0
 cout_coup = 1.0
 froid = 0.4

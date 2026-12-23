@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://h0w6de06i48p"
-path="res://.godot/imported/objectif.wav-26a1f25eee5969d6785362141b7b5c00.sample"
+uid="uid://bho8fq5jhkpqf"
+path="res://.godot/imported/froid.wav-53eb67af7f4020a26c381d654d3249df.sample"
 
 [deps]
 
-source_file="res://sons/objectif.wav"
-dest_files=["res://.godot/imported/objectif.wav-26a1f25eee5969d6785362141b7b5c00.sample"]
+source_file="res://sons/froid.wav"
+dest_files=["res://.godot/imported/froid.wav-53eb67af7f4020a26c381d654d3249df.sample"]
 
 [params]
 

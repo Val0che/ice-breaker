@@ -1,7 +1,7 @@
 extends Node3D
 ## Le chef d'orchestre : il relie la souris, le piolet, les blocs, la manche, les effets et les sons.
 
-const ATTENTE_VERDICT_MAX: float = 4.0  ## Au cas où une pièce traînerait en route.
+const ATTENTE_RESULTAT_MAX: float = 4.0  ## Au cas où une pièce traînerait en route.
 
 @export var frappe: ReglagesFrappe
 
@@ -10,8 +10,7 @@ var _coup_en_attente: bool = false
 var _souris := Vector2.ZERO
 var _fin_ralenti: int = 0
 var _fin_arret: int = 0
-var _record: int = 0
-var _attente_verdict: float = -1.0
+var _attente_resultat: float = -1.0
 
 @onready var _champ: Champ = $Champ
 @onready var _manche: Manche = $Manche
@@ -34,20 +33,19 @@ func _ready() -> void:
 		bloc.casse.connect(_sur_casse.bind(bloc))
 	_pieces.piece_tinte.connect(func(_p: Vector3) -> void: _sons.piece_tinte())
 	_pieces.piece_rangee.connect(_sur_piece_rangee)
-	_manche.objectif_atteint.connect(_sur_objectif.bind(false))
-	_manche.double_atteint.connect(_sur_objectif.bind(true))
+	_manche.record_battu.connect(_sur_record_battu)
 	_manche.plus_d_energie.connect(_sur_plus_d_energie)
 	_affichage.rejouer.connect(_commencer)
 	_commencer()
 
 
 func _commencer() -> void:
-	_attente_verdict = -1.0
+	_attente_resultat = -1.0
 	_coup_en_attente = false
 	_bouton_tenu = false
 	_pieces.vider_caisse()
 	_manche.preparer()
-	_affichage.debut(_manche.reglages.objectif)
+	_affichage.debut(_manche.record)
 	_champ.remplir()
 
 
@@ -86,7 +84,7 @@ func _process(delta: float) -> void:
 	if _manche.peut_frapper():
 		_affichage.montrer_energie(_manche.energie, _manche.part_energie())
 		_decor.chaleur = _manche.part_energie()
-	_attendre_verdict(delta)
+	_attendre_resultat(delta)
 
 
 func _viser() -> Dictionary:
@@ -161,32 +159,32 @@ func _sur_piece_rangee(rang: int) -> void:
 	_affichage.montrer_pieces(_manche.pieces)
 
 
-func _sur_objectif(double: bool) -> void:
-	_sons.objectif_atteint(double)
-	_affichage.objectif_atteint(double)
+func _sur_record_battu() -> void:
+	_sons.record_battu()
+	_affichage.record_battu()
 
 
 func _sur_plus_d_energie() -> void:
 	_champ.fermer()
 	_affichage.dernieres_pieces()
 	_decor.chaleur = 0.0
-	_attente_verdict = 0.0
+	_sons.plus_d_energie()
+	_attente_resultat = 0.0
 
 
 ## L'énergie est à zéro : on laisse les dernières pièces tomber avant d'annoncer le résultat.
-func _attendre_verdict(delta: float) -> void:
-	if _attente_verdict < 0.0:
+func _attendre_resultat(delta: float) -> void:
+	if _attente_resultat < 0.0:
 		return
-	_attente_verdict += delta
-	if _attente_verdict < 0.6 or (_pieces.en_vol() > 0 and _attente_verdict < ATTENTE_VERDICT_MAX):
+	_attente_resultat += delta
+	if _attente_resultat < 0.6 or (_pieces.en_vol() > 0 and _attente_resultat < ATTENTE_RESULTAT_MAX):
 		return
-	_attente_verdict = -1.0
+	_attente_resultat = -1.0
 	_bouton_tenu = false
-	var nouveau_record: bool = _record > 0 and _manche.pieces > _record
-	_record = maxi(_record, _manche.pieces)
-	_sons.fin(_manche.gagnee())
-	_decor.chaleur = 1.0 if _manche.gagnee() else 0.0  # gagné : la lanterne se ravive
-	_affichage.verdict(_manche.pieces, _manche.reglages.objectif, _record, nouveau_record)
+	var nouveau_record: bool = _manche.faire_les_comptes()
+	_sons.resultat(nouveau_record)
+	_decor.chaleur = 1.0  # la lanterne se ravive, prête pour la suite
+	_affichage.resultat(_manche.pieces, _manche.record, nouveau_record)
 
 
 func _arreter_temps(duree: float) -> void:

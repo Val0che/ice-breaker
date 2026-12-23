@@ -12,9 +12,9 @@ const GAMME: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 @export var piece: AudioStream
 @export var souffle: AudioStream
 @export var arrivee: AudioStream
-@export var objectif: AudioStream
+@export var carillon: AudioStream
 @export var gagne: AudioStream
-@export var perdu: AudioStream
+@export var froid: AudioStream
 @export var vent: AudioStream
 
 var _lecteurs: Array[AudioStreamPlayer] = []
@@ -76,12 +76,16 @@ func arrivee_bloc(ampleur: float) -> void:
 	_jouer(arrivee, lerpf(-16.0, -4.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.95, 1.05))
 
 
-func objectif_atteint(double: bool) -> void:
-	_jouer(objectif, -5.0, 1.335 if double else 1.0)
+func record_battu() -> void:
+	_jouer(carillon, -5.0, 1.335)
 
 
-func fin(est_gagnee: bool) -> void:
-	_jouer(gagne if est_gagnee else perdu, -4.0, 1.0)
+func plus_d_energie() -> void:
+	_jouer(froid, -4.0, 1.0)
+
+
+func resultat(nouveau_record: bool) -> void:
+	_jouer(gagne if nouveau_record else carillon, -4.0, 1.0)
 
 
 func _hauteur(ampleur: float) -> float:

@@ -2,10 +2,6 @@ class_name ReglagesManche
 extends Resource
 ## Les chiffres d'une manche. À modifier dans l'éditeur, dans reglages/manche.tres.
 
-@export_group("Objectif")
-## Pièces à récolter pour gagner.
-@export_range(1, 1000) var objectif: int = 15
-
 @export_group("Énergie")
 ## Énergie au début de la manche.
 @export_range(5.0, 200.0) var energie: float = 31.0

@@ -1,6 +1,6 @@
 class_name Affichage
 extends CanvasLayer
-## Tout ce qui s'écrit à l'écran : l'objectif, l'énergie, le bloc visé et le résultat.
+## Tout ce qui s'écrit à l'écran : les pièces, l'énergie, le bloc visé et le résultat.
 
 signal rejouer
 
@@ -9,14 +9,12 @@ const BLANC := Color(0.93, 0.97, 1.0)
 const CHAUD := Color(1.0, 0.62, 0.24)
 const FROID := Color(0.5, 0.82, 1.0)
 
-var _objectif: int = 1
 var _givre: float = 0.0
 var _givre_voulu: float = 0.0
 var _rebond: Tween
 
 @onready var _titre: Label = %Titre
 @onready var _compte: Label = %Compte
-@onready var _barre_pieces: ProgressBar = %BarrePieces
 @onready var _energie: Control = %Energie
 @onready var _texte_energie: Label = %TexteEnergie
 @onready var _barre_energie: ProgressBar = %BarreEnergie
@@ -34,12 +32,9 @@ func _ready() -> void:
 	_bouton.pressed.connect(rejouer.emit)
 
 
-func debut(objectif: int) -> void:
-	_objectif = objectif
-	_titre.text = "Récolte %d $" % objectif
+func debut(record: int) -> void:
+	_titre.text = "Bats ton record : %d $" % record if record > 0 else "Récolte un maximum de pièces"
 	_titre.modulate = BLANC
-	_barre_pieces.max_value = objectif
-	_barre_pieces.value = 0
 	_compte.text = "0 $"
 	_compte.modulate = BLANC
 	_panneau.hide()
@@ -48,12 +43,11 @@ func debut(objectif: int) -> void:
 
 func montrer_pieces(pieces: int) -> void:
 	_compte.text = "%d $" % pieces
-	_barre_pieces.value = pieces - _objectif if pieces >= _objectif else pieces
 	_rebondir(_compte, 1.14)
 
 
-func objectif_atteint(double: bool) -> void:
-	_titre.text = "Doublé !" if double else "Objectif atteint ! Vise le double : %d $" % (_objectif * 2)
+func record_battu() -> void:
+	_titre.text = "Nouveau record !"
 	_titre.modulate = OR
 	_compte.modulate = OR
 
@@ -84,21 +78,11 @@ func dernieres_pieces() -> void:
 	_givre_voulu = 1.0
 
 
-func verdict(pieces: int, objectif: int, record: int, nouveau_record: bool) -> void:
-	var gagne: bool = pieces >= objectif
+func resultat(pieces: int, record: int, nouveau_record: bool) -> void:
 	_energie.hide()
-	_givre_voulu = 0.0 if gagne else 1.0
-	if pieces >= objectif * 2:
-		_resultat.text = "Doublé !"
-	elif gagne:
-		_resultat.text = "Gagné !"
-	else:
-		_resultat.text = "Trop froid…"
-	_resultat.modulate = OR if gagne else FROID
-	if gagne:
-		_detail.text = "Tu as récolté %d $ pour un objectif de %d $." % [pieces, objectif]
-	else:
-		_detail.text = "Il te manquait %d $." % (objectif - pieces)
+	_givre_voulu = 0.0
+	_resultat.text = "%d $" % pieces
+	_detail.text = "récoltés dans cette manche"
 	_record.text = "Nouveau record !" if nouveau_record else "Ton record : %d $" % record
 	_record.modulate = OR if nouveau_record else BLANC
 	_panneau.show()

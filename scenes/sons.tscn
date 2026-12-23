@@ -19,9 +19,9 @@
 [ext_resource type="AudioStream" path="res://sons/arrivee.wav" id="s_arrivee"]
 [ext_resource type="AudioStream" path="res://sons/vent.wav" id="s_vent"]
 
-[ext_resource type="AudioStream" path="res://sons/objectif.wav" id="s_objectif"]
+[ext_resource type="AudioStream" path="res://sons/carillon.wav" id="s_carillon"]
 [ext_resource type="AudioStream" path="res://sons/gagne.wav" id="s_gagne"]
-[ext_resource type="AudioStream" path="res://sons/perdu.wav" id="s_perdu"]
+[ext_resource type="AudioStream" path="res://sons/froid.wav" id="s_froid"]
 
 [node name="Sons" type="Node"]
 script = ExtResource("1")
@@ -33,7 +33,7 @@ critique = ExtResource("s_critique")
 piece = ExtResource("s_piece")
 souffle = ExtResource("s_souffle")
 arrivee = ExtResource("s_arrivee")
-objectif = ExtResource("s_objectif")
+carillon = ExtResource("s_carillon")
 gagne = ExtResource("s_gagne")
-perdu = ExtResource("s_perdu")
+froid = ExtResource("s_froid")
 vent = ExtResource("s_vent")
