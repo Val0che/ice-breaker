@@ -1,9 +1,10 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/decor.gd" id="1"]
 [ext_resource type="Material" path="res://reglages/matiere_lac.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/neige.gdshader" id="3"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/feu.tscn" id="5"]
 
 [sub_resource type="FastNoiseLite" id="n"]
 seed = 3
@@ -46,73 +47,7 @@ fog_light_color = Color(0.03, 0.07, 0.15, 1)
 fog_density = 0.012
 fog_sky_affect = 0.0
 
-[sub_resource type="PlaneMesh" id="plan"]
-size = Vector2(24, 20)
-
 [sub_resource type="WorldBoundaryShape3D" id="sol"]
-
-[sub_resource type="StandardMaterial3D" id="metal"]
-albedo_color = Color(0.2, 0.13, 0.09, 1)
-metallic = 0.7
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="verre"]
-transparency = 1
-albedo_color = Color(1, 0.75, 0.45, 0.16)
-roughness = 0.08
-emission_enabled = true
-emission = Color(1, 0.45, 0.12, 1)
-emission_energy_multiplier = 0.35
-
-[sub_resource type="StandardMaterial3D" id="feu"]
-shading_mode = 0
-albedo_color = Color(1, 0.83, 0.48, 1)
-
-[sub_resource type="CylinderMesh" id="base"]
-top_radius = 0.17
-bottom_radius = 0.21
-height = 0.13
-
-[sub_resource type="CylinderMesh" id="tube"]
-top_radius = 0.13
-bottom_radius = 0.15
-height = 0.34
-
-[sub_resource type="CylinderMesh" id="toit"]
-top_radius = 0.06
-bottom_radius = 0.19
-height = 0.12
-
-[sub_resource type="CylinderMesh" id="cheminee"]
-top_radius = 0.07
-bottom_radius = 0.06
-height = 0.07
-
-[sub_resource type="CylinderMesh" id="tige"]
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.36
-
-[sub_resource type="TorusMesh" id="anse"]
-inner_radius = 0.115
-outer_radius = 0.135
-
-[sub_resource type="SphereMesh" id="flamme"]
-radius = 0.042
-height = 0.17
-
-[sub_resource type="CylinderMesh" id="souche"]
-top_radius = 0.3
-bottom_radius = 0.36
-height = 0.62
-
-[sub_resource type="SphereMesh" id="chapeau"]
-radius = 0.35
-height = 0.16
-
-[sub_resource type="StandardMaterial3D" id="ecorce"]
-albedo_color = Color(0.12, 0.075, 0.055, 1)
-roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="flocon"]
 transparency = 1
@@ -136,6 +71,7 @@ matiere_lac = ExtResource("2")
 environment = SubResource("env")
 
 [node name="Lune" type="DirectionalLight3D" parent="."]
+top_level = true
 transform = Transform3D(-0.670, -0.408, 0.62, 0, 0.835, 0.55, -0.742, 0.369, -0.56, 0, 6, 0)
 light_color = Color(0.6, 0.75, 1, 1)
 light_energy = 0.3
@@ -146,76 +82,17 @@ directional_shadow_max_distance = 24.0
 
 [node name="Lac" type="MeshInstance3D" parent="."]
 material_override = ExtResource("2")
-mesh = SubResource("plan")
 
 [node name="Sol" type="StaticBody3D" parent="."]
 
 [node name="Forme" type="CollisionShape3D" parent="Sol"]
 shape = SubResource("sol")
 
-[node name="Souche" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.3, -1.9)
-material_override = SubResource("ecorce")
-mesh = SubResource("souche")
+[node name="Feu" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0, -1.9)
 
-[node name="Chapeau" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.6, -1.9)
-material_override = SubResource("neige")
-mesh = SubResource("chapeau")
-
-[node name="Lanterne" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.65, -1.9)
-
-[node name="Base" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("base")
-
-[node name="Verre" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-material_override = SubResource("verre")
-cast_shadow = 0
-mesh = SubResource("tube")
-
-[node name="Toit" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("toit")
-
-[node name="Cheminee" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("cheminee")
-
-[node name="Anse" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.72, 0)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("anse")
-
-[node name="Tige1" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.3, 0.11)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("tige")
-
-[node name="Tige2" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.3, 0.11)
-material_override = SubResource("metal")
-cast_shadow = 0
-mesh = SubResource("tige")
-
-[node name="Flamme" type="MeshInstance3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-material_override = SubResource("feu")
-cast_shadow = 0
-mesh = SubResource("flamme")
-
-[node name="Lampe" type="OmniLight3D" parent="Lanterne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.64, 0.9)
+[node name="Lampe" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.29, -1)
 light_color = Color(1, 0.6, 0.28, 1)
 light_energy = 4.5
 shadow_enabled = true
@@ -230,6 +107,7 @@ light_energy = 4.5
 omni_range = 12.0
 
 [node name="Neige" type="CPUParticles3D" parent="."]
+top_level = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)
 material_override = SubResource("flocon")
 cast_shadow = 0

@@ -28,6 +28,11 @@ var _leve_depart: float = 1.0
 var _tremble: float = 0.0
 
 
+## Change l'allure du piolet.
+func habiller(outil: ReglagesOutil) -> void:
+	($Modele as ModelePiolet).habiller(outil)
+
+
 func viser(point: Vector3) -> void:
 	_cible = point
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Tison"
+texte = "Un coup critique rend {v} d'énergie."
+effet = 7
+valeur = 3.0
+rarete = 2
+prix = 24
+maximum = 2

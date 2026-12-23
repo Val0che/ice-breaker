@@ -4,10 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-degats = 1
 cadence = 0.38
 descente = 0.075
-critique = 0.07
 multiplicateur_critique = 3
 arret_impact = 0.045
 ralenti_casse = 0.28

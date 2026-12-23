@@ -1,12 +1,12 @@
 shader_type spatial;
-// La neige des congères : douce, bleutée dans l'ombre, avec quelques cristaux qui brillent.
+// La neige de la banquise : douce, bleutée dans l'ombre, avec quelques cristaux qui brillent.
 
 uniform sampler2D bruit : repeat_enable, filter_linear_mipmap;
 varying vec3 monde;
 varying vec3 nm;
 
 void vertex() {
-	monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	monde = VERTEX; // la place sur la banquise : le dessin bouge avec elle
 	nm = NORMAL;
 }
 
@@ -20,6 +20,8 @@ void fragment() {
 	vec3 n = normalize(normalize(nm) + relief);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = vec3(0.5, 0.58, 0.72) * (0.88 + 0.2 * a);
+	// Sur la tranche, la glace bleue apparaît sous la neige.
+	ALBEDO = mix(vec3(0.05, 0.2, 0.32), ALBEDO, smoothstep(-0.12, 0.08, monde.y));
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.3;
 	vec2 cellule = floor(p * 90.0);

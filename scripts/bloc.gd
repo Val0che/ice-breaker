@@ -10,7 +10,11 @@ signal casse(centre: Vector3)
 const HAUTEUR_CHUTE: float = 5.5
 
 var reglages: ReglagesBloc
-var vie: int = 0
+var vie: float = 0.0
+var vie_max: float = 1.0
+## Secondes sans coup avant que la glace se referme, et solidité regagnée par seconde. 0 = jamais.
+var attente_regel: float = 0.0
+var regel: float = 0.0
 var actif: bool = false
 
 var _forme: FormeBloc
@@ -30,6 +34,7 @@ var _retard: float = 0.0
 var _chute: float = 0.0
 var _vitesse_chute: float = 0.0
 var _chaleur: float = 0.0
+var _depuis_coup: float = 0.0
 
 @onready var _glace: MeshInstance3D = $Glace
 @onready var _rendu_pieces: MultiMeshInstance3D = $Pieces
@@ -44,16 +49,20 @@ func _ready() -> void:
 
 
 ## Reçoit une forme entière et tombe du ciel sur « sol », après « retard » secondes.
-func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, retard: float) -> void:
+func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, retard: float, solidite: float, pieces: int) -> void:
 	reglages = taille
-	vie = reglages.vie
+	vie_max = maxf(solidite, 1.0)
+	vie = vie_max
+	attente_regel = 0.0
+	regel = 0.0
+	_depuis_coup = 0.0
 	_forme = forme
 	_sol = sol
 	_cap = Basis(Vector3.UP, cap)
 	_degats.resize(_forme.morceaux.size())
 	_degats.fill(0.0)
 	_degats_affiches = _degats.duplicate()
-	_cacher_pieces()
+	_cacher_pieces(pieces)
 	_glace.mesh = _forme.maillage_debout()
 	var plans: Array[Vector4] = []
 	for p: Plane in _forme.plans:
@@ -110,7 +119,7 @@ func ecart(origine: Vector3, direction: Vector3) -> float:
 ## x, z, rayon au sol, et présence de 0 (en l'air ou cassé) à 1 (posé).
 func ombre() -> Vector4:
 	var presence: float = (1.0 - _chute / HAUTEUR_CHUTE) if visible else 0.0
-	return Vector4(global_position.x, global_position.z, reglages.taille.x * 0.5 if reglages != null else 0.0, presence)
+	return Vector4(position.x, position.z, reglages.taille.x * 0.5 if reglages != null else 0.0, presence)
 
 
 ## Où le rayon de la souris touche la glace. Renvoie {} si on passe à côté.
@@ -150,28 +159,44 @@ func _en_monde(r: Dictionary) -> Dictionary:
 
 
 ## Encaisse un coup. Renvoie vrai si le bloc vient de casser.
-func encaisser(point: Vector3, degats: int, direction: Vector3) -> bool:
+## « force » ne change que l'effet visuel : 1 pour un coup normal, 3 pour un critique.
+func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1) -> bool:
 	if not actif:
 		return false
-	vie = maxi(vie - degats, 0)
+	vie = maxf(vie - degats, 0.0)
+	_depuis_coup = 0.0
 	var ici: Vector3 = to_local(point)
-	var usure: float = 1.0 - float(vie) / reglages.vie
-	_impact = Vector4(ici.x, ici.y, ici.z, 1.0 + 0.35 * (degats - 1))
+	var part_usee: float = usure()
+	_impact = Vector4(ici.x, ici.y, ici.z, 1.0 + 0.35 * (force - 1))
 	for i: int in _degats.size():
 		var distance: float = _forme.morceaux[i].centre.distance_to(ici)
-		var local: float = (0.42 + 0.12 * degats) * exp(-distance * distance * 3.2)
-		_degats[i] = clampf(maxf(_degats[i] + local, usure * 0.55), 0.0, 1.0)
-	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * degats)
-	_vitesse_ecrase -= 1.5 + 0.5 * degats
-	if vie == 0:
+		var local: float = (0.42 + 0.12 * force) * exp(-distance * distance * 3.2)
+		_degats[i] = clampf(maxf(_degats[i] + local, part_usee * 0.55), 0.0, 1.0)
+	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * force)
+	_vitesse_ecrase -= 1.5 + 0.5 * force
+	if vie <= 0.0:
 		_eclater()
 		return true
-	_perdre_morceaux(ici, usure)
+	_perdre_morceaux(ici, part_usee)
 	return false
 
 
 func usure() -> float:
-	return 1.0 - float(vie) / reglages.vie
+	return 1.0 - vie / vie_max
+
+
+## Vrai quand la glace est en train de se refermer.
+func regele() -> bool:
+	return actif and regel > 0.0 and vie < vie_max and _depuis_coup > attente_regel
+
+
+func _se_refermer(delta: float) -> void:
+	_depuis_coup += delta
+	if not regele():
+		return
+	vie = minf(vie + regel * delta, vie_max)
+	for i: int in _degats.size():
+		_degats[i] = minf(_degats[i], usure())
 
 
 func _process(delta: float) -> void:
@@ -179,6 +204,7 @@ func _process(delta: float) -> void:
 		_retard -= delta
 		visible = _retard <= 0.0
 	elif visible:
+		_se_refermer(delta)
 		_animer(delta)
 
 
@@ -294,15 +320,17 @@ func _eclater() -> void:
 
 
 ## Répartit les pièces dans les morceaux, plutôt au cœur du bloc.
-func _cacher_pieces() -> void:
+func _cacher_pieces(nombre: int) -> void:
 	_pieces.clear()
 	var mm: MultiMesh = _rendu_pieces.multimesh
-	mm.instance_count = reglages.pieces
+	mm.instance_count = nombre
 	var coeur := Vector3(0.0, reglages.taille.y * 0.5, 0.0)
 	var ordre: Array = range(_forme.morceaux.size())
 	ordre.sort_custom(func(a: int, b: int) -> bool:
 		return _forme.morceaux[a].centre.distance_to(coeur) < _forme.morceaux[b].centre.distance_to(coeur))
-	for k: int in reglages.pieces:
+	if reglages.pieces_au_bord:
+		ordre.reverse()
+	for k: int in nombre:
 		var i: int = ordre[k % ceili(ordre.size() * 0.75)]
 		var ecart := Vector3(_hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1), _hasard.randf_range(-1, 1)) * 0.07 * reglages.ampleur()
 		var b := Basis.from_euler(Vector3(_hasard.randf_range(0.7, 2.4), _hasard.randf_range(0, TAU), _hasard.randf_range(-0.8, 0.8)))

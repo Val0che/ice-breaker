@@ -36,6 +36,7 @@ func _ready() -> void:
 
 ## Gerbe d'éclats qui part du point frappé, dans le sens « normale ».
 func gerbe(point: Vector3, normale: Vector3, nombre: int, force: float, taille: float = 1.0) -> void:
+	point = to_local(point)
 	for k: int in nombre:
 		var i: int = _suivant
 		_suivant = (_suivant + 1) % NOMBRE
@@ -80,6 +81,7 @@ func morceau(maillage: ArrayMesh, points: PackedVector3Array, ou: Transform3D, o
 	corps.collision_layer = 2
 	corps.collision_mask = 3
 	corps.gravity_scale = 1.7
+	corps.top_level = true  # il vole tout seul, sans suivre la banquise
 	var physique := PhysicsMaterial.new()
 	physique.bounce = 0.25
 	physique.friction = 0.35

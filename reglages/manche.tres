@@ -8,9 +8,11 @@
 
 [resource]
 script = ExtResource("1")
-energie = 31.0
+energie = 34.0
 cout_coup = 1.0
 cout_sol = 1.0
 froid = 0.4
+froid_monte_apres = 12.0
+froid_monte = 0.15
 part_max = 0.45
 tailles = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]

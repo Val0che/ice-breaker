@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ReglagesEtage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_etage.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+but = "Récolte un maximum de pièces"
+solidite = 1.0
+butin = 1.0

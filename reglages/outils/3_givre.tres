@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"givre"
+nom = "Piolet de givre"
+texte = "Assez fort pour les blocs géants."
+prix = 800
+puissance = 20.0
+critique = 0.12
+couleur_tete = Color(0.35, 0.75, 1, 1)
+couleur_manche = Color(0.16, 0.18, 0.3, 1)
+couleur_cuir = Color(1, 0.7, 0.28, 1)
+poli = 0.9
+lueur = 0.7
+carrure = 1.35

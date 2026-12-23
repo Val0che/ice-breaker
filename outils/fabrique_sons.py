@@ -137,4 +137,15 @@ for f, v in [(220, 1), (261.6, .7), (329.6, .5)]:
     s += v * np.sin(2 * np.pi * np.cumsum(f * (1 - .16 * t / 1.4)) / SR) * np.exp(-t * 2.6) * np.minimum(1, t / .02)
 pose(s, filtre(bruit(1.2), [300, 900], "bandpass") * np.sin(np.pi * temps(1.2) / 1.2) ** 2, .1, .9)
 ecrit("froid", espace(s, .3), .6)
+
+# Feu de bois : un souffle grave et des craquements, en boucle de 7 s
+n = 7 * SR; spec = np.fft.rfft(H.normal(size=n)); f = np.fft.rfftfreq(n, 1 / SR)
+x = np.arange(n) / n * 2 * np.pi
+onde = lambda a, b, c: .6 + .4 * np.sin(a * x + b) * np.sin(c * x)
+s = norme(bande(130, .6)) * .5 * onde(5, 0, 7) + norme(bande(500, .5)) * .16 * onde(9, 2, 4)
+for _ in range(75):
+    d = H.uniform(.004, .03); c = bruit(d) * np.exp(-temps(d) * 5 / d)
+    c = filtre(c, H.uniform(700, 3500), "highpass") * H.uniform(.4, 1) ** 3 * 7
+    i = H.integers(0, n - len(c)); s[i:i + len(c)] += c
+ecrit("feu", s, .6, stereo=True)
 print("Sons écrits.")

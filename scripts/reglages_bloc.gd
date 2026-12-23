@@ -7,10 +7,12 @@ extends Resource
 @export_range(0.0, 100.0) var chance: float = 25.0
 
 @export_group("Solidité et butin")
-## Nombre de coups normaux pour casser le bloc.
-@export_range(1, 60) var vie: int = 12
+## Solidité. Le vieux piolet enlève 8 par coup, le piolet d'acier 11.
+@export_range(1, 5000) var vie: int = 120
 ## Pièces cachées dans la glace.
 @export_range(0, 80) var pieces: int = 17
+## Range les pièces au bord du bloc, pour laisser voir ce qu'il y a au milieu.
+@export var pieces_au_bord: bool = false
 
 @export_group("Forme")
 ## Largeur, hauteur, profondeur, en mètres.

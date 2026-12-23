@@ -1,5 +1,5 @@
 extends Node3D
-## Le chef d'orchestre : il relie la souris, le piolet, les blocs, la manche, les effets et les sons.
+## Le chef d'orchestre : il enchaîne magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons.
 
 const ATTENTE_RESULTAT_MAX: float = 4.0  ## Au cas où une pièce traînerait en route.
 
@@ -13,42 +13,102 @@ var _souris := Vector2.ZERO
 var _fin_ralenti: int = 0
 var _fin_arret: int = 0
 var _attente_resultat: float = -1.0
+var _dernier_bloc: Bloc
+var _affilee: int = 0  ## Coups de suite sur le même bloc.
+var _chaine: int = 0  ## Blocs cassés par la réaction en cours.
+var _fin_chaine: int = 0
 
-@onready var _champ: Champ = $Champ
+@onready var _banquise: Banquise = $Banquise
+@onready var _champ: Champ = $Banquise/Champ
 @onready var _manche: Manche = $Manche
 @onready var _affichage: Affichage = $Affichage
-@onready var _decor: Decor = $Decor
+@onready var _decor: Decor = $Banquise/Decor
 @onready var _piolet: Piolet = $Piolet
 @onready var _camera: CameraJeu = $Camera
-@onready var _eclats: Eclats = $Effets
-@onready var _pieces: Pieces = $PiecesLibres
+@onready var _eclats: Eclats = $Banquise/Effets
+@onready var _aventurier: Aventurier = $Banquise/Aventurier
+@onready var _expedition: Expedition = $Expedition
+@onready var _sauvegarde: Sauvegarde = $Sauvegarde
+@onready var _magasin: Magasin = $Magasin
+@onready var _choix: ChoixCartes = $ChoixCartes
+@onready var _bilan: Bilan = $Bilan
+@onready var _bourse: Bourse = $Bourse
+@onready var _pieces: Pieces = $Banquise/PiecesLibres
 @onready var _sons: Sons = $Sons
 
 
 func _ready() -> void:
 	_souris = get_viewport().get_visible_rect().size * Vector2(0.52, 0.5)
 	_piolet.impact.connect(_sur_impact)
-	for bloc: Bloc in _champ.blocs:
+	for bloc: Bloc in _champ.tous():
 		bloc.morceau_detache.connect(_sur_morceau.bind(bloc))
 		bloc.pieces_liberees.connect(_sur_pieces.bind(bloc))
 		bloc.pose_au_sol.connect(_sur_bloc_pose.bind(bloc))
 		bloc.casse.connect(_sur_casse.bind(bloc))
 	_pieces.piece_tinte.connect(func(_p: Vector3) -> void: _sons.piece_tinte())
 	_pieces.piece_rangee.connect(_sur_piece_rangee)
-	_manche.record_battu.connect(_sur_record_battu)
 	_manche.plus_d_energie.connect(_sur_plus_d_energie)
-	_affichage.rejouer.connect(_commencer)
-	_commencer()
+	_aventurier.frappe.connect(_sur_coup_allie)
+	_magasin.partir.connect(_partir)
+	_magasin.achat.connect(_sur_achat)
+	_magasin.tout_efface.connect(_sur_achat)
+	_choix.carte_prise.connect(_sur_carte_prise)
+	_choix.continuer.connect(_etage_suivant)
+	_bilan.continuer.connect(_aller_au_magasin)
+	_aller_au_magasin()
 
 
-func _commencer() -> void:
+func _aller_au_magasin() -> void:
+	_bilan.fermer()
+	_affichage.cacher()
+	_champ.vider()
+	_aventurier.partir()
+	_pieces.vider_caisse()
+	_piolet.hide()
+	_decor.chaleur = 1.0
+	_magasin.ouvrir()
+	_bourse.au_magasin(_sauvegarde.cagnotte)
+
+
+func _sur_achat() -> void:
+	_sons.achat()
+	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
+
+
+func _sur_carte_prise() -> void:
+	_sons.carte_prise()
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
+
+
+func _partir() -> void:
+	_magasin.fermer()
+	_expedition.commencer(_magasin.outil_en_main())
+	_piolet.habiller(_expedition.outil)
+	_commencer_manche()
+
+
+func _etage_suivant() -> void:
+	_choix.fermer()
+	_expedition.numero += 1
+	_commencer_manche()
+
+
+func _commencer_manche() -> void:
 	_attente_resultat = -1.0
 	_coup_en_attente = false
 	_bouton_tenu = false
-	_pieces.vider_caisse()
-	_manche.preparer()
-	_affichage.debut(_manche.record)
+	_dernier_bloc = null
+	_affilee = 0
+	_piolet.show()
+	_decor.chaleur = 1.0
+	_manche.preparer(_expedition.energie_max())
+	_affichage.debut(_expedition)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
 	_champ.remplir()
+	if _expedition.etage().captif != null:
+		_aventurier.geler(_expedition.etage().captif)
+	else:
+		_aventurier.partir()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,6 +155,8 @@ func _process(delta: float) -> void:
 	if _manche.peut_frapper():
 		_affichage.montrer_energie(_manche.energie, _manche.part_energie())
 		_decor.chaleur = _manche.part_energie()
+		if _aventurier.est_gele():
+			_affichage.montrer_captif(_champ.captif)
 	_attendre_resultat(delta)
 
 
@@ -107,7 +169,7 @@ func _viser() -> Dictionary:
 
 
 func _montrer_bloc_vise(bloc: Bloc) -> void:
-	_affichage.montrer_bloc_vise(_souris, ceili(float(bloc.vie) / frappe.degats), bloc.pieces_restantes())
+	_affichage.montrer_bloc_vise(_souris, ceili(bloc.vie / _expedition.puissance()), bloc.pieces_restantes())
 
 
 func _sur_impact() -> void:
@@ -120,8 +182,10 @@ func _sur_impact() -> void:
 	var bloc: Bloc = visee["bloc"]
 	var point: Vector3 = visee["point"]
 	var normale: Vector3 = visee["normale"]
-	var critique: bool = randf() < frappe.critique
-	var degats: int = frappe.degats * (frappe.multiplicateur_critique if critique else 1)
+	_affilee = _affilee + 1 if bloc == _dernier_bloc else 0
+	_dernier_bloc = bloc
+	var critique: bool = randf() < _expedition.critique()
+	var degats: float = _expedition.puissance_coup(_affilee) * (frappe.multiplicateur_critique if critique else 1)
 	var force: float = 1.6 if critique else 1.0
 	var sens := Vector3(-0.55, 0.0, -0.8)
 	_sons.coup(bloc.usure(), critique, bloc.reglages.ampleur())
@@ -131,8 +195,39 @@ func _sur_impact() -> void:
 	_camera.secouer(0.42 * force * frappe.secousse, sens)
 	_piolet.secouer(force)
 	_arreter_temps(frappe.arret_impact * force)
-	bloc.encaisser(point, degats, sens)
+	if critique:
+		_sur_critique(point)
+	bloc.encaisser(point, degats, sens, frappe.multiplicateur_critique if critique else 1)
 	_manche.coup_porte()
+
+
+func _sur_critique(point: Vector3) -> void:
+	var rendu: float = _expedition.total(ReglagesCarte.Effet.TISON)
+	_manche.rendre_energie(rendu)
+	_flotter("Critique !" if rendu <= 0.0 else "Critique ! +%d énergie" % roundi(rendu), point, Affichage.CHAUD, 32)
+
+
+func _flotter(texte: String, point: Vector3, couleur: Color, taille: int) -> void:
+	_affichage.flotter(texte, _camera.unproject_position(point), couleur, taille)
+
+
+## L'aventurier frappe avec nous. Ses coups ne coûtent pas d'énergie.
+func _sur_coup_allie(bloc: Bloc) -> void:
+	if _manche.peut_frapper():
+		_frapper_de_loin(bloc, _aventurier.global_position + Vector3.UP * 0.8, _expedition.etage().captif.puissance)
+
+
+## Un coup qui ne vient pas du piolet : allié ou réaction en chaîne.
+func _frapper_de_loin(bloc: Bloc, depuis: Vector3, degats: float) -> void:
+	if not bloc.actif:
+		return
+	var milieu: Vector3 = bloc.global_position + Vector3.UP * bloc.reglages.taille.y * 0.55
+	var sens: Vector3 = ((milieu - depuis) * Vector3(1, 0, 1)).normalized()
+	var point: Vector3 = milieu - sens * bloc.reglages.taille.x * 0.4
+	_sons.coup(bloc.usure(), false, bloc.reglages.ampleur())
+	_eclats.gerbe(point, -sens, frappe.eclats_par_coup, 1.0)
+	_camera.secouer(0.2 * frappe.secousse, sens)
+	bloc.encaisser(point, degats, sens)
 
 
 func _taper_le_sol(point: Vector3, neige: bool) -> void:
@@ -173,31 +268,67 @@ func _sur_casse(centre: Vector3, bloc: Bloc) -> void:
 	_eclats.flash(centre + Vector3(0, 0.3, 0.9), 6.0 * a)
 	_camera.secouer(a * frappe.secousse, Vector3(0, -0.5, 0.6))
 	_camera.coup_de_zoom(3.0 * a * a)
+	_banquise.pousser(centre, a)
 	var ralenti: float = frappe.ralenti_casse * clampf((a - 0.45) / 0.55, 0.0, 1.3)
 	_fin_ralenti = maxi(_fin_ralenti, Time.get_ticks_msec() + roundi(ralenti * 1000.0))
+	if bloc == _champ.captif:
+		_liberer_aventurier(centre)
+	_declencher_cartes(bloc, centre)
+
+
+func _liberer_aventurier(centre: Vector3) -> void:
+	var qui: ReglagesAventurier = _expedition.etage().captif
+	_expedition.aventurier_libre = true
+	_aventurier.liberer()
+	_manche.rendre_energie(qui.energie_rendue)
+	_affichage.aventurier_libre(qui.nom)
+	_flotter("+%d énergie" % roundi(qui.energie_rendue), centre, Affichage.CHAUD, 40)
+	_sons.aventurier_libre()
+
+
+## Soupe chaude et Réaction : ce que les cartes ajoutent quand un bloc casse.
+func _declencher_cartes(bloc: Bloc, centre: Vector3) -> void:
+	var soupe: float = _expedition.total(ReglagesCarte.Effet.SOUPE)
+	if soupe > 0.0 and _manche.peut_frapper():
+		_manche.rendre_energie(soupe)
+		_flotter("+%d énergie" % roundi(soupe), centre, Affichage.CHAUD, 26)
+	var maintenant: int = Time.get_ticks_msec()
+	_chaine = _chaine + 1 if maintenant < _fin_chaine else 0
+	var degats: float = _expedition.total(ReglagesCarte.Effet.REACTION)
+	if degats <= 0.0:
+		return
+	_fin_chaine = maintenant + 450
+	if _chaine > 0:
+		_sons.reaction(_chaine)
+		_flotter("Réaction ×%d" % (_chaine + 1), centre + Vector3.UP * 0.5, Affichage.OR, mini(28 + _chaine * 5, 64))
+	var cibles: Array[Bloc] = _champ.voisins(bloc, _expedition.reglages.rayon_reaction)
+	# Un petit délai, pour qu'on voie la casse courir de bloc en bloc.
+	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+		for b: Bloc in cibles:
+			_frapper_de_loin(b, centre, degats))
 
 
 func _sur_bloc_pose(bloc: Bloc) -> void:
 	var a: float = bloc.reglages.ampleur()
 	_sons.arrivee_bloc(a)
+	_banquise.pousser(bloc.global_position, a * sqrt(_banquise.reglages.arrivee))
 	_eclats.anneau(bloc.global_position, a)
 	_camera.secouer(0.4 * a * a * frappe.secousse, Vector3(0, -1.0, 0))
 
 
 func _sur_piece_rangee(rang: int) -> void:
 	_sons.piece_rangee(rang)
-	_manche.piece_gagnee()
-	_affichage.montrer_pieces(_manche.pieces)
-
-
-func _sur_record_battu() -> void:
-	_sons.record_battu()
-	_affichage.record_battu()
+	_manche.pieces += 1
+	_expedition.gagner(1)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
+	if _expedition.argent == _expedition.facture():
+		_sons.facture_couverte()
 
 
 func _sur_plus_d_energie() -> void:
 	_champ.fermer()
 	_affichage.dernieres_pieces()
+	_aventurier.se_reposer()
 	_decor.chaleur = 0.0
 	_sons.plus_d_energie()
 	_attente_resultat = 0.0
@@ -212,10 +343,30 @@ func _attendre_resultat(delta: float) -> void:
 		return
 	_attente_resultat = -1.0
 	_bouton_tenu = false
-	var nouveau_record: bool = _manche.faire_les_comptes()
-	_sons.resultat(nouveau_record)
-	_decor.chaleur = 1.0  # la lanterne se ravive, prête pour la suite
-	_affichage.resultat(_manche.pieces, _manche.record, nouveau_record)
+	_piolet.hide()
+	_affichage.cacher()
+	_decor.chaleur = 1.0  # le feu se ravive, prêt pour la suite
+	# La cagnotte est remplie tout de suite : fermer le jeu ne fait rien perdre.
+	_sauvegarde.verser(_manche.pieces)
+	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
+	if _expedition.manches_avant_facture() == 1:
+		_payer()
+	else:
+		_choix.proposer(_expedition, _manche.pieces)
+
+
+func _payer() -> void:
+	var avant: int = _expedition.argent
+	var paye: bool = _expedition.payer_facture()
+	_bourse.facture_reglee(_expedition, paye)
+	if paye and not _expedition.dernier_etage():
+		_choix.proposer(_expedition, _manche.pieces)
+		return
+	var nouveau_record: bool = _sauvegarde.noter_record(_expedition.recolte)
+	_decor.chaleur = 1.0 if paye else 0.0
+	_sons.bilan(paye)
+	_bilan.annoncer(_expedition, avant, paye, nouveau_record)
 
 
 func _arreter_temps(duree: float) -> void:

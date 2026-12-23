@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vieux"
+nom = "Vieux piolet"
+texte = "Rouillé, mais il tape encore."
+prix = 0
+puissance = 8.0
+critique = 0.05
+couleur_tete = Color(0.42, 0.25, 0.16, 1)
+couleur_manche = Color(0.36, 0.27, 0.2, 1)
+couleur_cuir = Color(0.55, 0.5, 0.42, 1)
+poli = 0.1
+lueur = 0.0
+carrure = 0.82

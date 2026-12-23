@@ -1,0 +1,39 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_piolet.gd" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="acier"]
+albedo_color = Color(0.78, 0.82, 0.88, 1)
+metallic = 0.35
+roughness = 0.32
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="FastNoiseLite" id="veines"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="veinest"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("veines")
+
+[sub_resource type="StandardMaterial3D" id="bois"]
+albedo_color = Color(0.5, 0.26, 0.12, 1)
+roughness = 0.62
+roughness_texture = SubResource("veinest")
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="cuir"]
+albedo_color = Color(0.62, 0.13, 0.08, 1)
+roughness = 0.8
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("3")
+acier = SubResource("acier")
+bois = SubResource("bois")
+cuir = SubResource("cuir")

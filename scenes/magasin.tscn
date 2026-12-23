@@ -1,0 +1,119 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/magasin.gd" id="1"]
+[ext_resource type="Theme" path="res://reglages/theme_jeu.tres" id="2"]
+[ext_resource type="Resource" path="res://reglages/expedition.tres" id="3"]
+
+[node name="Magasin" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1")
+expedition = ExtResource("3")
+
+[node name="Fond" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+color = Color(0.012, 0.03, 0.075, 0.62)
+
+[node name="Centre" type="CenterContainer" parent="Fond"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Lignes" type="VBoxContainer" parent="Fond/Centre"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Enseigne" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 52
+text = "Magasin d'outils"
+horizontal_alignment = 1
+
+[node name="Outils" type="HBoxContainer" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 22
+
+[node name="Partir" type="Button" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 36
+text = "Partir en expédition"
+
+[node name="Record" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+
+[node name="Recommencer" type="Button" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.72, 0.84, 1, 0.75)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Recommencer à zéro"
+flat = true
+
+[node name="Question" type="ColorRect" parent="Fond"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.012, 0.03, 0.075, 0.7)
+
+[node name="Centre" type="CenterContainer" parent="Fond/Question"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Cadre" type="PanelContainer" parent="Fond/Question/Centre"]
+layout_mode = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Fond/Question/Centre/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Titre" type="Label" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "Recommencer à zéro ?"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ta cagnotte, tes piolets et ton record seront effacés.
+On ne peut pas revenir en arrière."
+horizontal_alignment = 1
+
+[node name="Boutons" type="HBoxContainer" parent="Fond/Question/Centre/Cadre/Lignes"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="Annuler" type="Button" parent="Fond/Question/Centre/Cadre/Lignes/Boutons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Annuler"
+
+[node name="Effacer" type="Button" parent="Fond/Question/Centre/Cadre/Lignes/Boutons"]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.62, 0.6, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Tout effacer"

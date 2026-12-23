@@ -1,0 +1,25 @@
+class_name ReglagesCarte
+extends Resource
+## Une carte. À modifier dans l'éditeur, dans reglages/cartes/.
+
+enum Effet { PUISSANCE, ENERGIE, BUTIN, CRITIQUE, ACHARNEMENT, REACTION, SOUPE, TISON }
+enum Rarete { COMMUNE, RARE, LEGENDAIRE }
+
+@export var nom: String = ""
+## {v} est remplacé par la valeur, {p} par la valeur en pourcentage.
+@export_multiline var texte: String = ""
+@export var effet: Effet
+@export var valeur: float = 1.0
+@export var rarete: Rarete = Rarete.COMMUNE
+## Prix quand la carte gratuite est déjà prise.
+@export_range(0, 200) var prix: int = 12
+## Combien de fois on peut l'avoir dans une expédition.
+@export_range(1, 9) var maximum: int = 3
+
+
+func texte_final() -> String:
+	return texte.format({"v": String.num(valeur, 1).trim_suffix(".0").replace(".", ","), "p": roundi(valeur * 100.0)})
+
+
+func couleur() -> Color:
+	return [Color(0.5, 0.82, 1.0), Color(1.0, 0.62, 0.24), Color(1.0, 0.36, 0.42)][rarete]
