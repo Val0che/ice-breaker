@@ -21,6 +21,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `reglages/aventuriers/chevalier.tres` : vitesse à laquelle la glace se referme, énergie rendue, force du chevalier.
 - `reglages/manche.tres` : énergie, coût d'un coup, coût d'un coup par terre, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
+- `reglages/banquise.tres` : comment la glace bouge sur l'eau. « Force » règle tout d'un coup, 0 l'arrête.
 - `reglages/frappe.tres` : cadence, arrêt à l'impact, ralenti, secousses, éclats.
 - `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
@@ -44,7 +45,11 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
 - **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 200 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
-- Mesuré par un robot qui prend ses cartes au hasard et vise le chevalier 7 fois sur 10, à 200 $. Vieux piolet : bois payé 43 fois sur 116. Acier : 20 fois sur 22. L'acier est passé de 13 à 11 de puissance, car à 13 il gagnait 22 fois sur 22.
+- **Une carte seule aide un peu, c'est la combinaison qui devient forte.** Valentin (23 décembre 2026) trouvait que les premières cartes rendaient le jeu trop facile. Une seule carte prise après l'étage 1 rapportait de 10 à 80 $ de plus sur les étages 2 et 3 (70 $ sans carte) ; c'est maintenant de 13 à 52 $. Baissées : Piolet lourd 4 → 2, Acharnement 2 → 1 (et 5 coups au plus au lieu de 8), Réaction 15 → 12. Montées : Œil d'expert 25 → 50 %, Coup précis 15 → 20 %, Bouillotte 6 → 8, Tison 2 → 3. Soupe chaude n'a pas changé.
+- Avec une seule carte, le robot ne paie presque jamais le bois au vieux piolet : il faut en combiner plusieurs.
+- **La banquise flotte** (idée de Valentin, 23 décembre 2026) : la mer entoure la glace. Quand un bloc casse, elle s'enfonce et penche de ce côté, puis se balance et se calme en 3 secondes environ. Un gros bloc la penche de 2 degrés, un petit à peine. Tout ce qui est posé dessus est rangé sous `Banquise` dans `principal.tscn`.
+- **« Recommencer à zéro »** au magasin efface la cagnotte, les piolets et le record, après une confirmation. Le bouton n'apparaît que s'il y a quelque chose à effacer.
+- Mesuré par un robot qui vise le chevalier 7 fois sur 10, à 200 $. Vieux piolet : bois payé 101 fois sur 300, que les cartes soient prises au hasard ou les plus fortes d'abord. Acier : 58 fois sur 60, juste avant le dernier réglage de deux cartes. L'acier est passé de 13 à 11 de puissance, car à 13 il gagnait 22 fois sur 22.
 
 ### Étape 2
 
@@ -89,6 +94,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `aventurier.gd` | Le chevalier : figé dans la glace, puis il bondit de bloc en bloc et frappe. |
 | `manche.gd` | Tient les règles d'une manche : énergie, froid, fin. |
 | `champ.gd` | Choisit la taille des blocs, les fait tomber et trouve celui qu'on vise. |
+| `banquise.gd` | Fait pencher et flotter la plaque de glace, avec tout ce qui est posé dessus. |
 | `emplacement.gd` | Marque une place où un bloc peut tomber. |
 | `bourse.gd` | Le panneau d'argent, visible sur tous les écrans. |
 | `affichage.gd` | Écrit le but, l'énergie, le bloc visé et les mots qui s'envolent. |
@@ -104,7 +110,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir le feu avec l'énergie. |
 | `feu.gd` | Le feu de bois : flammes, braises, étincelles et crépitement. |
 | `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine, et la remonte ensuite. |
-| `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd` | Listent les réglages visibles dans l'éditeur. |
+| `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd`, `reglages_banquise.gd` | Listent les réglages visibles dans l'éditeur. |
 
 `outils/fabrique_sons.py` fabrique les sons. `outils/allege_personnage.py` retire d'un personnage KayKit les animations inutiles. Le jeu n'a besoin d'aucun des deux pour tourner.
 

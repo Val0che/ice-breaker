@@ -1,9 +1,11 @@
 class_name Decor
 extends Node3D
-## Le lieu : le sol (lac et congères), les marques qu'on y laisse, et le feu de bois, qui faiblit avec l'énergie.
+## Le lieu : le sol (glace et neige de la banquise), les marques qu'on y laisse, et le feu de bois, qui faiblit avec l'énergie.
 
 const MARQUES: int = 12  ## Autant que dans lac.gdshader.
 const DUREE_MARQUE: float = 6.0
+const BORD_GLACE: float = 1.36  ## Sous la neige, la glace continue jusque-là.
+const BORD_EAU: float = 1.42  ## Là où la banquise s'arrête.
 
 @export var matiere_neige: Material
 @export var matiere_lac: ShaderMaterial
@@ -29,7 +31,7 @@ func _ready() -> void:
 	_bruit.frequency = 0.22
 	_bruit.fractal_octaves = 4
 	_marques.resize(MARQUES)
-	_former_congeres()
+	_former_banquise()
 	# Le feu est posé sur la neige, là où elle est.
 	_feu.position.y = maxf(_hauteur(_feu.position.x, _feu.position.z), 0.0)
 	RenderingServer.global_shader_parameter_set("position_lampe", _lampe.global_position)
@@ -52,51 +54,70 @@ func _process(delta: float) -> void:
 func viser_sol(origine: Vector3, direction: Vector3) -> Dictionary:
 	if direction.y > -0.05:
 		return {}
+	# La banquise penche : on cherche comme si elle était à plat.
+	origine = to_local(origine)
+	direction = global_basis.inverse() * direction
 	var point := Vector3.ZERO
 	# La neige est bosselée : on corrige la hauteur en quelques essais.
 	var hauteur: float = 0.0
 	for essai: int in 6:
 		point = origine + direction * ((hauteur - origine.y) / direction.y)
 		hauteur = maxf(_hauteur(point.x, point.z), 0.0)
-	if absf(point.x) > 14.0 or point.z < -12.0 or point.z > 8.0:
-		return {}
+	if _eloignement(point.x, point.z) > BORD_EAU:
+		return {}  # dans l'eau
 	var neige: bool = hauteur > 0.0 or Vector2(point.x / lac.x, point.z / lac.y).length() > 1.05
-	return {"point": point, "normale": Vector3.UP, "neige": neige}
+	return {"point": to_global(point), "normale": Vector3.UP, "neige": neige}
 
 
 ## Un éclat en étoile reste un moment dans la glace du lac.
 func marquer(point: Vector3) -> void:
-	_marques[_marque_suivante] = Vector4(point.x, point.z, 1.0, randf())
+	var ici: Vector3 = to_local(point)
+	_marques[_marque_suivante] = Vector4(ici.x, ici.z, 1.0, randf())
 	_marque_suivante = (_marque_suivante + 1) % MARQUES
 
 
-func _former_congeres() -> void:
-	const PAS_X: int = 140
-	const PAS_Z: int = 110
+## La plaque de glace, puis la neige posée dessus jusqu'au bord, où elle plonge dans l'eau.
+func _former_banquise() -> void:
+	($Lac as MeshInstance3D).mesh = _former_nappe(func(x: float, z: float) -> float: return 0.0 if _eloignement(x, z) < BORD_GLACE else NAN)
+	var neige := MeshInstance3D.new()
+	neige.mesh = _former_nappe(func(x: float, z: float) -> float: return _hauteur(x, z) if _eloignement(x, z) < BORD_EAU + 0.35 else NAN)
+	neige.material_override = matiere_neige
+	add_child(neige)
+
+
+## Un tapis de petits carrés à la hauteur demandée. Pas de carré là où la hauteur vaut NAN.
+func _former_nappe(hauteur: Callable) -> ArrayMesh:
+	const PAS_X: int = 180
+	const PAS_Z: int = 130
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
+	var present: Array[bool] = []
 	for j: int in PAS_Z + 1:
 		for i: int in PAS_X + 1:
-			var x: float = lerpf(-15.0, 15.0, float(i) / PAS_X)
-			var z: float = lerpf(-13.0, 9.0, float(j) / PAS_Z)
+			var x: float = lerpf(-13.5, 13.5, float(i) / PAS_X)
+			var z: float = lerpf(-9.5, 9.5, float(j) / PAS_Z)
+			var y: float = hauteur.call(x, z)
+			present.append(not is_nan(y))
 			st.set_uv(Vector2(x, z) * 0.4)
-			st.add_vertex(Vector3(x, _hauteur(x, z), z))
+			st.add_vertex(Vector3(x, y if present[-1] else 0.0, z))
 	for j: int in PAS_Z:
 		for i: int in PAS_X:
 			var a: int = j * (PAS_X + 1) + i
-			for v: int in [a, a + 1, a + PAS_X + 1, a + 1, a + PAS_X + 2, a + PAS_X + 1]:
-				st.add_index(v)
+			if present[a] and present[a + 1] and present[a + PAS_X + 1] and present[a + PAS_X + 2]:
+				for v: int in [a, a + 1, a + PAS_X + 1, a + 1, a + PAS_X + 2, a + PAS_X + 1]:
+					st.add_index(v)
 	st.generate_normals()
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = matiere_neige
-	add_child(m)
+	return st.commit()
 
 
-## Plat au milieu (la glace du lac), puis la neige monte vers les bords.
+## 0 au milieu de la banquise, 1 au bord de la glace nue, puis la neige, puis l'eau.
+func _eloignement(x: float, z: float) -> float:
+	return Vector2(x / lac.x, (z - 0.1) / lac.y).length() + _bruit.get_noise_2d(x, z) * 0.55
+
+
+## Plat au milieu, puis la neige monte, et tombe dans l'eau.
 func _hauteur(x: float, z: float) -> float:
-	var d: float = Vector2(x / lac.x, (z - 0.1) / lac.y).length() + _bruit.get_noise_2d(x, z) * 0.55
-	var bord: float = smoothstep(0.95, 1.9, d)
-	var colline: float = maxf(d - 2.0, 0.0) * (0.3 + 0.25 * _bruit.get_noise_2d(x * 0.4 + 40.0, z * 0.4))
-	return -0.12 + bord * (0.34 + 0.22 * _bruit.get_noise_2d(x * 1.6, z * 1.6 + 20.0)) + colline * 0.75
+	var d: float = _eloignement(x, z)
+	var neige: float = smoothstep(0.95, 1.4, d) * (0.36 + 0.22 * _bruit.get_noise_2d(x * 1.6, z * 1.6 + 20.0))
+	return -0.12 + neige - smoothstep(BORD_EAU, BORD_EAU + 0.12, d) * 1.1

@@ -3,7 +3,7 @@ extends Node
 ## L'expédition en cours : l'étage, l'argent en poche, les cartes, et ce qu'elles changent.
 
 const Effet := ReglagesCarte.Effet
-const ACHARNEMENT_MAX: int = 8  ## Au-delà, un coup de plus n'ajoute plus rien.
+const ACHARNEMENT_MAX: int = 5  ## Au-delà, un coup de plus n'ajoute plus rien. Le texte de la carte le dit aussi.
 
 @export var reglages: ReglagesExpedition
 @export var manche: ReglagesManche

@@ -4,6 +4,7 @@ extends Panneau
 
 signal partir
 signal achat
+signal tout_efface
 
 const FICHE: PackedScene = preload("res://scenes/fiche_outil.tscn")
 
@@ -15,6 +16,10 @@ var _fiches: Array[FicheOutil] = []
 @onready var _record: Label = %Record
 @onready var _outils: HBoxContainer = %Outils
 @onready var _depart: Button = %Partir
+@onready var _recommencer: Button = %Recommencer
+@onready var _question: Control = %Question
+@onready var _annuler: Button = %Annuler
+@onready var _effacer: Button = %Effacer
 
 
 func _ready() -> void:
@@ -28,12 +33,15 @@ func _ready() -> void:
 	_depart.pressed.connect(func() -> void:
 		if _pret:
 			partir.emit())
+	_recommencer.pressed.connect(_demander)
+	_annuler.pressed.connect(_fermer_question)
+	_effacer.pressed.connect(_tout_effacer)
 
 
 func ouvrir(attente: float = ATTENTE) -> void:
 	super(attente)
 	_actualiser()
-	_depart.grab_focus()
+	_fermer_question()
 
 
 func outil_en_main() -> ReglagesOutil:
@@ -53,7 +61,27 @@ func _sur_choix(outil: ReglagesOutil) -> void:
 	_actualiser()
 
 
+## Effacer ne se rattrape pas : on demande d'abord.
+func _demander() -> void:
+	if _pret:
+		_question.show()
+		_annuler.grab_focus()
+
+
+func _fermer_question() -> void:
+	_question.hide()
+	_depart.grab_focus()
+
+
+func _tout_effacer() -> void:
+	sauvegarde.tout_effacer()
+	_actualiser()
+	_fermer_question()
+	tout_efface.emit()
+
+
 func _actualiser() -> void:
+	_recommencer.visible = sauvegarde.entamee()
 	_record.text = "Meilleure expédition : %d $" % sauvegarde.record if sauvegarde.record > 0 else ""
 	for fiche: FicheOutil in _fiches:
 		fiche.actualiser(sauvegarde.possede(fiche.outil), fiche.outil == outil_en_main(), sauvegarde.cagnotte)

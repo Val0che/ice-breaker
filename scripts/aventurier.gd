@@ -108,7 +108,7 @@ func _chercher() -> void:
 		_cible = null
 		var record: float = INF
 		for b: Bloc in champ.blocs:
-			var d: float = b.global_position.distance_to(global_position)
+			var d: float = b.position.distance_to(position)
 			if b.actif and d < record:
 				record = d
 				_cible = b
@@ -118,9 +118,9 @@ func _chercher() -> void:
 		return
 	# Il se met sur le côté, un peu devant, pour ne pas cacher le bloc.
 	var rayon: float = _cible.reglages.taille.x * 0.5 + 0.35
-	var cote: float = 1.0 if global_position.x >= _cible.global_position.x else -1.0
-	_depart = global_position
-	_arrivee = _cible.global_position + Vector3(cote * rayon, 0.0, 0.3)
+	var cote: float = 1.0 if position.x >= _cible.position.x else -1.0
+	_depart = position
+	_arrivee = _cible.position + Vector3(cote * rayon, 0.0, 0.3)
 	if _depart.distance_to(_arrivee) < 0.3:
 		_frapper()
 	else:
@@ -132,7 +132,7 @@ func _chercher() -> void:
 func _bondir() -> void:
 	var distance: float = _depart.distance_to(_arrivee)
 	var k: float = clampf(_temps * VITESSE_BOND / maxf(distance, 0.1), 0.0, 1.0)
-	global_position = _depart.lerp(_arrivee, k) + Vector3.UP * sin(k * PI) * (0.3 + distance * 0.35)
+	position = _depart.lerp(_arrivee, k) + Vector3.UP * sin(k * PI) * (0.3 + distance * 0.35)
 	if k < 1.0:
 		return
 	if _cible.actif:
@@ -142,7 +142,7 @@ func _bondir() -> void:
 
 
 func _frapper() -> void:
-	_regarder(_cible.global_position)
+	_regarder(_cible.position)
 	_touche = false
 	_changer(Etat.COUP)
 	_anim.stop()
@@ -150,7 +150,7 @@ func _frapper() -> void:
 
 
 func _regarder(point: Vector3) -> void:
-	var v: Vector3 = point - global_position
+	var v: Vector3 = point - position
 	rotation.y = atan2(v.x, v.z)
 
 

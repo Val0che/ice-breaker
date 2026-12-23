@@ -119,7 +119,7 @@ func ecart(origine: Vector3, direction: Vector3) -> float:
 ## x, z, rayon au sol, et présence de 0 (en l'air ou cassé) à 1 (posé).
 func ombre() -> Vector4:
 	var presence: float = (1.0 - _chute / HAUTEUR_CHUTE) if visible else 0.0
-	return Vector4(global_position.x, global_position.z, reglages.taille.x * 0.5 if reglages != null else 0.0, presence)
+	return Vector4(position.x, position.z, reglages.taille.x * 0.5 if reglages != null else 0.0, presence)
 
 
 ## Où le rayon de la souris touche la glace. Renvoie {} si on passe à côté.

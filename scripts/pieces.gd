@@ -45,7 +45,9 @@ func _ready() -> void:
 
 
 func jaillir(positions: PackedVector3Array, origine: Vector3, force: float) -> void:
-	for p: Vector3 in positions:
+	origine = to_local(origine)
+	for monde: Vector3 in positions:
+		var p: Vector3 = to_local(monde)
 		var i: int = _suivante
 		_suivante = (_suivante + 1) % NOMBRE
 		if _age[i] >= 0.0:

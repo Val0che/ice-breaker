@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
 [ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
@@ -28,11 +28,44 @@
 
 [ext_resource type="PackedScene" path="res://scenes/bourse.tscn" id="25"]
 
+[ext_resource type="Script" path="res://scripts/banquise.gd" id="26"]
+[ext_resource type="Resource" path="res://reglages/banquise.tres" id="27"]
+[ext_resource type="Shader" path="res://shaders/eau.gdshader" id="28"]
+
+[sub_resource type="FastNoiseLite" id="n"]
+seed = 9
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="nt"]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = true
+noise = SubResource("n")
+
+[sub_resource type="ShaderMaterial" id="eau"]
+shader = ExtResource("28")
+shader_parameter/bruit = SubResource("nt")
+
+[sub_resource type="PlaneMesh" id="mer"]
+size = Vector2(70, 60)
+
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
 frappe = ExtResource("2")
 
-[node name="Decor" parent="." instance=ExtResource("3")]
+[node name="Eau" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+material_override = SubResource("eau")
+cast_shadow = 0
+mesh = SubResource("mer")
+
+[node name="Banquise" type="Node3D" parent="."]
+script = ExtResource("26")
+reglages = ExtResource("27")
+
+[node name="Decor" parent="Banquise" instance=ExtResource("3")]
 
 [node name="Sauvegarde" type="Node" parent="."]
 script = ExtResource("19")
@@ -46,32 +79,32 @@ manche = ExtResource("15")
 script = ExtResource("14")
 reglages = ExtResource("15")
 
-[node name="Champ" parent="." node_paths=PackedStringArray("expedition") instance=ExtResource("4")]
-expedition = NodePath("../Expedition")
+[node name="Champ" parent="Banquise" node_paths=PackedStringArray("expedition") instance=ExtResource("4")]
+expedition = NodePath("../../Expedition")
 
-[node name="Aventurier" type="Node3D" parent="." node_paths=PackedStringArray("champ")]
+[node name="Aventurier" type="Node3D" parent="Banquise" node_paths=PackedStringArray("champ")]
 script = ExtResource("20")
 champ = NodePath("../Champ")
 
 [node name="Piolet" parent="." instance=ExtResource("5")]
 
-[node name="Caisse" parent="." instance=ExtResource("7")]
+[node name="Caisse" parent="Banquise" instance=ExtResource("7")]
 transform = Transform3D(0.906, 0, 0.423, 0, 1, 0, -0.423, 0, 0.906, -4.05, 0, 2.25)
 
-[node name="PiecesLibres" type="Node3D" parent="." node_paths=PackedStringArray("caisse")]
+[node name="PiecesLibres" type="Node3D" parent="Banquise" node_paths=PackedStringArray("caisse")]
 script = ExtResource("10")
 caisse = NodePath("../Caisse")
 
-[node name="EnVol" type="MultiMeshInstance3D" parent="PiecesLibres"]
+[node name="EnVol" type="MultiMeshInstance3D" parent="Banquise/PiecesLibres"]
 material_override = ExtResource("12")
 custom_aabb = AABB(-10, -1, -10, 20, 12, 20)
 script = ExtResource("11")
 
-[node name="Tas" type="MultiMeshInstance3D" parent="PiecesLibres"]
+[node name="Tas" type="MultiMeshInstance3D" parent="Banquise/PiecesLibres"]
 material_override = ExtResource("12")
 script = ExtResource("11")
 
-[node name="Effets" parent="." instance=ExtResource("6")]
+[node name="Effets" parent="Banquise" instance=ExtResource("6")]
 
 [node name="Affichage" parent="." instance=ExtResource("16")]
 

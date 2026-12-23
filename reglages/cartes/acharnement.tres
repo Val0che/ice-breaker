@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 nom = "Acharnement"
-texte = "+{v} de puissance à chaque coup d'affilée sur le même bloc."
+texte = "+{v} de puissance à chaque coup d'affilée sur le même bloc, 5 fois au plus."
 effet = 4
-valeur = 2.0
+valeur = 1.0
 rarete = 1
 prix = 16
 maximum = 2

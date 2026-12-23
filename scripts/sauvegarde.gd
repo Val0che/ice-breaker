@@ -53,6 +53,20 @@ func verser(combien: int) -> void:
 	enregistrer()
 
 
+## Repart de rien : plus de cagnotte, plus d'outils achetés, plus de record.
+func tout_effacer() -> void:
+	cagnotte = 0
+	record = 0
+	outils.clear()
+	outil_en_main = &""
+	enregistrer()
+
+
+## Faux quand on n'a encore rien gagné.
+func entamee() -> bool:
+	return cagnotte > 0 or record > 0 or not outils.is_empty()
+
+
 ## Renvoie vrai si le record précédent est battu.
 func noter_record(recolte: int) -> bool:
 	var battu: bool = record > 0 and recolte > record

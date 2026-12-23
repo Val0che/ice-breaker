@@ -5,9 +5,9 @@ uniform sampler2D bruit : repeat_enable, filter_linear_mipmap;
 uniform sampler2D fissures : repeat_enable, filter_linear_mipmap;
 uniform vec4 blocs[12]; // x, z, rayon, présence
 uniform vec4 marques[12]; // coups par terre : x, z, force, hasard
-varying vec3 monde;
+varying vec3 monde; // la place sur la banquise : le dessin bouge avec elle
 
-void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { monde = VERTEX; }
 
 // Une fissure est la frontière entre deux plaques de glace.
 float veine(vec2 p) {

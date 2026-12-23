@@ -18,21 +18,22 @@ var _affilee: int = 0  ## Coups de suite sur le même bloc.
 var _chaine: int = 0  ## Blocs cassés par la réaction en cours.
 var _fin_chaine: int = 0
 
-@onready var _champ: Champ = $Champ
+@onready var _banquise: Banquise = $Banquise
+@onready var _champ: Champ = $Banquise/Champ
 @onready var _manche: Manche = $Manche
 @onready var _affichage: Affichage = $Affichage
-@onready var _decor: Decor = $Decor
+@onready var _decor: Decor = $Banquise/Decor
 @onready var _piolet: Piolet = $Piolet
 @onready var _camera: CameraJeu = $Camera
-@onready var _eclats: Eclats = $Effets
-@onready var _aventurier: Aventurier = $Aventurier
+@onready var _eclats: Eclats = $Banquise/Effets
+@onready var _aventurier: Aventurier = $Banquise/Aventurier
 @onready var _expedition: Expedition = $Expedition
 @onready var _sauvegarde: Sauvegarde = $Sauvegarde
 @onready var _magasin: Magasin = $Magasin
 @onready var _choix: ChoixCartes = $ChoixCartes
 @onready var _bilan: Bilan = $Bilan
 @onready var _bourse: Bourse = $Bourse
-@onready var _pieces: Pieces = $PiecesLibres
+@onready var _pieces: Pieces = $Banquise/PiecesLibres
 @onready var _sons: Sons = $Sons
 
 
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_aventurier.frappe.connect(_sur_coup_allie)
 	_magasin.partir.connect(_partir)
 	_magasin.achat.connect(_sur_achat)
+	_magasin.tout_efface.connect(_sur_achat)
 	_choix.carte_prise.connect(_sur_carte_prise)
 	_choix.continuer.connect(_etage_suivant)
 	_bilan.continuer.connect(_aller_au_magasin)
@@ -266,6 +268,7 @@ func _sur_casse(centre: Vector3, bloc: Bloc) -> void:
 	_eclats.flash(centre + Vector3(0, 0.3, 0.9), 6.0 * a)
 	_camera.secouer(a * frappe.secousse, Vector3(0, -0.5, 0.6))
 	_camera.coup_de_zoom(3.0 * a * a)
+	_banquise.pousser(centre, a)
 	var ralenti: float = frappe.ralenti_casse * clampf((a - 0.45) / 0.55, 0.0, 1.3)
 	_fin_ralenti = maxi(_fin_ralenti, Time.get_ticks_msec() + roundi(ralenti * 1000.0))
 	if bloc == _champ.captif:
@@ -308,6 +311,7 @@ func _declencher_cartes(bloc: Bloc, centre: Vector3) -> void:
 func _sur_bloc_pose(bloc: Bloc) -> void:
 	var a: float = bloc.reglages.ampleur()
 	_sons.arrivee_bloc(a)
+	_banquise.pousser(bloc.global_position, a * sqrt(_banquise.reglages.arrivee))
 	_eclats.anneau(bloc.global_position, a)
 	_camera.secouer(0.4 * a * a * frappe.secousse, Vector3(0, -1.0, 0))
 

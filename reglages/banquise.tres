@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesBanquise" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_banquise.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+force = 1.0
+inclinaison = 2.2
+enfoncement = 0.12
+inclinaison_max = 3.5
+arrivee = 0.3
+duree = 1.7
+calme = 0.25
+houle = 0.25
