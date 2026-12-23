@@ -115,4 +115,4 @@ func butin() -> float:
 
 ## Aucun bloc ordinaire ne doit demander une trop grosse part de l'énergie.
 func bloc_permis(bloc: ReglagesBloc) -> bool:
-	return ceilf(bloc.vie * etage().solidite / puissance()) * manche.cout_coup <= energie_max() * manche.part_max
+	return ceilf(bloc.vie * etage().solidite / puissance()) * manche.cout_coup * outil.effort <= energie_max() * manche.part_max

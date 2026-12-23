@@ -13,9 +13,9 @@ corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
-content_margin_left = 22.0
+content_margin_left = 14.0
 content_margin_top = 16.0
-content_margin_right = 22.0
+content_margin_right = 14.0
 content_margin_bottom = 20.0
 
 [sub_resource type="Environment" id="env"]
@@ -27,7 +27,7 @@ ambient_light_energy = 1.0
 tonemap_mode = 3
 
 [node name="FicheOutil" type="PanelContainer"]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(238, 0)
 theme_override_styles/panel = SubResource("cadre")
 script = ExtResource("1")
 
@@ -36,7 +36,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Vue" type="SubViewportContainer" parent="Lignes"]
-custom_minimum_size = Vector2(250, 190)
+custom_minimum_size = Vector2(206, 190)
 layout_mode = 2
 mouse_filter = 2
 stretch = true
@@ -45,7 +45,7 @@ stretch = true
 own_world_3d = true
 handle_input_locally = false
 msaa_3d = 2
-size = Vector2i(250, 190)
+size = Vector2i(206, 190)
 render_target_update_mode = 3
 
 [node name="Air" type="WorldEnvironment" parent="Lignes/Vue/Rendu"]
@@ -75,13 +75,13 @@ transform = Transform3D(-0.26, 0, -0.966, 0, 1, 0, 0.966, 0, -0.26, 0, 0, 0)
 
 [node name="Modele" type="Node3D" parent="Lignes/Vue/Rendu/Incline/Pivot"]
 unique_name_in_owner = true
-transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0.1, -1.75, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Nom" type="Label" parent="Lignes"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 18
 text = ""
 horizontal_alignment = 1
 
@@ -89,18 +89,18 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = ""
 horizontal_alignment = 1
 modulate = Color(0.75, 0.84, 0.95, 1)
-custom_minimum_size = Vector2(250, 48)
+custom_minimum_size = Vector2(206, 72)
 autowrap_mode = 2
 
 [node name="Puissance" type="Label" parent="Lignes"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = ""
 horizontal_alignment = 1
 modulate = Color(1, 0.79, 0.36, 1)
@@ -109,6 +109,6 @@ modulate = Color(1, 0.79, 0.36, 1)
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 20
 text = ""
 

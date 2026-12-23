@@ -191,21 +191,23 @@ func _sur_impact() -> void:
 	var outil: ReglagesOutil = _expedition.outil
 	_sons.coup(bloc.usure(), critique, bloc.reglages.ampleur(), outil.sons)
 	_eclats.gerbe(point, normale, roundi(frappe.eclats_par_coup * force * outil.eclats), force)
-	_eclats.poudre(point, normale, force)
-	_eclats.flash(point + normale * 0.35, 1.6 * force)
+	# Un outil très rapide fait un petit effet à chaque coup, sinon l'image clignote.
+	var doux: float = clampf(outil.cadence / 0.38, 0.0, 1.0)
+	_eclats.poudre(point, normale, force * doux)
+	_eclats.flash(point + normale * 0.35, 1.6 * force * doux * doux)
 	_camera.secouer(0.42 * force * frappe.secousse * outil.secousse, sens)
-	_outil.secouer(force)
+	_outil.secouer(force * doux)
 	_arreter_temps(outil.arret_impact * force)
 	if critique:
 		_sur_critique(point)
 	bloc.encaisser(point, degats, sens, frappe.multiplicateur_critique if critique else 1, outil.tremblement, outil.fissures)
-	_manche.coup_porte()
+	_manche.coup_porte(false, outil.effort)
 
 
 func _sur_critique(point: Vector3) -> void:
-	var rendu: float = _expedition.total(ReglagesCarte.Effet.TISON)
+	var rendu: float = _expedition.total(ReglagesCarte.Effet.TISON) * _expedition.outil.effort
 	_manche.rendre_energie(rendu)
-	_flotter("Critique !" if rendu <= 0.0 else "Critique ! +%d énergie" % roundi(rendu), point, Affichage.CHAUD, 32)
+	_flotter("Critique !" if rendu < 1.0 else "Critique ! +%d énergie" % roundi(rendu), point, Affichage.CHAUD, 32)
 
 
 func _flotter(texte: String, point: Vector3, couleur: Color, taille: int) -> void:
@@ -241,7 +243,7 @@ func _taper_le_sol(point: Vector3, neige: bool) -> void:
 	_outil.secouer(0.6)
 	# Si la souris a glissé d'un bloc pendant le geste, ce coup raté est offert.
 	if not _frappe_un_bloc:
-		_manche.coup_porte(true)
+		_manche.coup_porte(true, _expedition.outil.effort)
 
 
 func _sur_morceau(maillage: ArrayMesh, points: PackedVector3Array, ou: Transform3D, final: bool, bloc: Bloc) -> void:

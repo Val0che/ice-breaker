@@ -48,6 +48,8 @@ def espace(x, v=.16, queue=.7):
     return x + fftconvolve(x, _rev)[:len(x)] * v
 
 def ecrit(nom, x, crete=.89, stereo=False):
+    """N'écrase pas un son déjà fait. Pour le refaire, supprimer son fichier d'abord."""
+    if os.path.exists(os.path.join(DEST, nom + ".wav")): return
     x = np.tanh(x / np.abs(x).max() * 1.35); x = x / np.abs(x).max() * crete
     if not stereo:
         n = int(.01 * SR); x[-n:] *= np.linspace(1, 0, n)
@@ -168,4 +170,22 @@ for i in range(4):
     pose(s, acier * np.minimum(1, t / .0004), 0, .22)
     pose(s, craquements(.26, 38), .012, 1.15)
     ecrit(f"marteau_{i + 1}", espace(s, .18))
+
+H = np.random.default_rng(21)
+# Masse : un choc très grave et lourd, puis la glace qui cède
+for i in range(4):
+    s = np.zeros(int(.7 * SR))
+    pose(s, filtre(bruit(.012) * np.exp(-temps(.012) * 300), 1200, "highpass"), 0, .9)
+    pose(s, coup_sourd(H.uniform(165, 185), 36, .42), 0, 2.4)
+    pose(s, filtre(bruit(.12) * np.exp(-temps(.12) * 38), [120, 1100], "bandpass"), 0, 1.7)
+    pose(s, craquements(.3, 44), .03, .75)
+    ecrit(f"masse_{i + 1}", espace(s, .16, .5), .9)
+
+# Marteau-piqueur : un petit « tac » mat et très court, huit fois par seconde. Discret, car il ne s'arrête jamais
+for i in range(4):
+    s = np.zeros(int(.09 * SR))
+    pose(s, coup_sourd(H.uniform(118, 128), 70, .07), 0, 1.0)
+    pose(s, filtre(bruit(.035) * np.exp(-temps(.035) * 150), [300, 1500], "bandpass"), 0, 1.0)
+    pose(s, craquements(.03, 4), .003, .16)
+    ecrit(f"piqueur_{i + 1}", espace(s, .04, .06), .42)
 print("Sons écrits.")

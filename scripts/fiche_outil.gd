@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal choisi
 
+const TAILLE: float = 2.5  ## Longueur d'un outil dans la vitrine.
 const CADRE := Color(0.2, 0.3, 0.48)
 const CADRE_EN_MAIN := Color(1.0, 0.7, 0.28)
 
@@ -27,9 +28,15 @@ func montrer(lequel: ReglagesOutil) -> void:
 	var modele: ModeleOutil = outil.modele.instantiate()
 	modele.toujours_devant = false
 	%Modele.add_child(modele)
+	# Chaque outil est agrandi ou réduit pour tenir dans la vitrine.
+	var boite: AABB = modele.boite()
+	modele.scale = Vector3.ONE * TAILLE / boite.get_longest_axis_size()
+	modele.position = -boite.get_center() * modele.scale
 	_nom.text = outil.nom
 	_texte.text = outil.texte
 	_puissance.text = "Puissance %d" % roundi(outil.puissance)
+	if outil.cadence < 0.2:
+		_puissance.text += " × %d/s" % roundi(1.0 / outil.cadence)
 
 
 func actualiser(possede: bool, en_main: bool, cagnotte: int) -> void:

@@ -78,6 +78,8 @@ func piece_rangee(rang: int) -> void:
 
 ## L'outil fend l'air. Plus il est lent, plus c'est grave.
 func souffle_outil(cadence: float) -> void:
+	if cadence < 0.2:
+		return  # trop rapide pour fendre l'air
 	_jouer(souffle, -16.0, randf_range(0.9, 1.2) * clampf(0.38 / cadence, 0.5, 1.2))
 
 

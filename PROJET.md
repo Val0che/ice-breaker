@@ -2,7 +2,7 @@
 
 **Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
-**Prochaine action : Valentin essaie le maillet et le marteau, puis on fait le piolet, la masse et le marteau-piqueur. Ensuite, test par 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
+**Prochaine action : Valentin essaie les 5 outils, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
 On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
 
 ## Lancer le jeu
@@ -30,7 +30,9 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 ### Étape 3
 
 - **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.
-- Faits : maillet et marteau. Le maillet a la puissance (8) et la cadence de l'ancien vieux piolet. Le marteau a 11, comme l'ancien piolet d'acier, mais il est plus lent (0,5 s entre deux coups au lieu de 0,38). En vérification courte (25 parties par outil), le robot paie le bois 1 fois sur 4 au maillet et presque 9 fois sur 10 au marteau.
+- Les 5 outils sont faits. Puissance et secondes entre deux coups : maillet 8 (0,38), marteau 11 (0,5), piolet 16 (0,45, critiques fréquents), masse 34 (0,85), marteau-piqueur 14 (0,12, chaque coup coûte 4 fois moins d'énergie : réglage « effort »).
+- Vérification courte (12 à 26 parties du robot par outil), argent en poche au moment de payer le bois, en médiane : maillet 173 $, marteau 291 $, piolet 649 $, masse 788 $, marteau-piqueur 1 294 $. À partir du piolet, un bois à 200 $ ne menace plus : ce sera le rôle des factures suivantes, à l'étape 4.
+- **Les manches ont des proportions réalistes** (demande de Valentin, 23 décembre 2026) : fins, et 2 à 3 fois plus longs que la tête. Les sons du maillet et du marteau sont validés, ne plus y toucher.
 - Les anciens piolets achetés sont remboursés dans la cagnotte au premier lancement (`REPRIS` dans `sauvegarde.gd`).
 - **La banquise bouge très légèrement, et les blocs voisins ne sautent pas** (décision de Valentin, 23 décembre 2026). Un mouvement plus fort, avec sursaut des blocs, a été essayé : il donne le mal de mer. Ne pas y revenir.
 - **Le maillet fait un choc mat et discret** (23 décembre 2026) : le « boing » du premier essai devenait insupportable à la longue. Un son de coup doit rester court, sans note qui dure.
@@ -108,7 +110,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
 | `outil_tenu.gd` | Anime le geste de l'outil en main : descendre, toucher, remonter ou rebondir. |
 | `modele_outil.gd` | La base des modèles d'outils : sculpter une forme, et écraser une tête molle. |
-| `modele_maillet.gd`, `modele_marteau.gd`, `modele_piolet.gd` | Sculptent chacun leur outil. Le piolet n'est pas encore au magasin. |
+| `modele_maillet.gd`, `modele_marteau.gd`, `modele_piolet.gd`, `modele_masse.gd`, `modele_marteau_piqueur.gd` | Sculptent chacun leur outil. |
 | `eclats.gd` | Fait voler les éclats, les morceaux et la poudre. |
 | `pieces.gd` | Fait jaillir les pièces puis les range dans la caisse. |
 | `modele_piece.gd`, `rendu_pieces.gd` | Dessinent une pièce, puis en affichent beaucoup d'un coup. |

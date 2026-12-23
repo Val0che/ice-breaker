@@ -6,18 +6,15 @@ signal impact
 
 enum Etat { REPOS, DESCENTE, PLANTE, REMONTEE }
 
-const MAIN := Vector3(0.0, -1.6, 0.14)  ## Là où on tient le manche : tout tourne autour.
 ## Les matières des outils (« Z Clip Scale » dans scenes/outils/) les dessinent toujours devant
 ## la glace : la tête ne disparaît jamais, quel que soit l'endroit visé.
-const DESSUS := Vector3(0.0, 1.0, 0.25)  ## Le côté opposé à la frappe, qui se fait vers le bas.
-const MANCHE := Vector3(1.0, 0.25, 0.4)  ## Où part le manche : à droite, vers le joueur.
 
 var _etat: Etat = Etat.REPOS
 var _temps: float = 0.0
 var _depuis_coup: float = 10.0
 var _cible := Vector3(0.0, 1.0, 0.7)
 var _cible_douce := Vector3(0.0, 1.0, 0.7)
-var _pose := Basis(orientation(DESSUS, MANCHE))
+var _pose := Basis.IDENTITY
 var _leve: float = 1.0  ## 1 = levé, 0 = planté
 var _leve_depart: float = 1.0
 var _tremble: float = 0.0
@@ -32,6 +29,7 @@ func prendre(outil: ReglagesOutil) -> void:
 		_modele.queue_free()
 	_modele = outil.modele.instantiate()
 	add_child(_modele)
+	_pose = Basis(orientation(_modele.dessus, _modele.vers_manche))
 	_etat = Etat.REPOS
 	_leve = 1.0
 	_depuis_coup = 10.0
@@ -95,10 +93,10 @@ func _process(delta: float) -> void:
 
 ## Pose l'outil pour que sa tête touche la cible, avec toujours la même orientation.
 func _placer() -> void:
-	var main: Vector3 = _cible_douce - _pose * (_modele.contact - MAIN)
+	var main: Vector3 = _cible_douce - _pose * (_modele.contact - _modele.main)
 	var angle: float = deg_to_rad(_outil.levee) * _leve + sin(_temps * 95.0) * _tremble * 0.03
 	var b: Basis = _pose * Basis(Vector3.RIGHT, angle)
-	global_transform = Transform3D(b, main - b * MAIN + _pose.z * 0.12 * _leve)
+	global_transform = Transform3D(b, main - b * _modele.main + _pose * _modele.recul * _leve)
 
 
 ## L'orientation de l'outil posé. C'est la même partout.

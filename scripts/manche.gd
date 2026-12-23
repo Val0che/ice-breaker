@@ -24,11 +24,11 @@ func preparer(energie_de_depart: float) -> void:
 	_duree = 0.0
 
 
-## Un coup vient de porter, sur un bloc ou par terre. Le premier lance la manche, et le froid avec.
-func coup_porte(au_sol: bool = false) -> void:
+## Un coup vient de porter, sur un bloc ou par terre. « effort » vient de l'outil. Le premier lance la manche, et le froid avec.
+func coup_porte(au_sol: bool = false, effort: float = 1.0) -> void:
 	if etat == Etat.ATTENTE:
 		etat = Etat.EN_COURS
-	_perdre(reglages.cout_sol if au_sol else reglages.cout_coup)
+	_perdre((reglages.cout_sol if au_sol else reglages.cout_coup) * effort)
 
 
 func rendre_energie(combien: float) -> void:

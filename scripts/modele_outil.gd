@@ -9,6 +9,13 @@ extends Node3D
 
 ## Le point de la tête qui touche la glace.
 var contact := Vector3.ZERO
+## Le côté opposé à la frappe, et le sens où part le manche, une fois l'outil posé sur la glace.
+var dessus := Vector3(0.0, 1.0, 0.25)
+var vers_manche := Vector3(1.0, 0.25, 0.4)
+## Le point autour duquel l'outil tourne : l'épaule de celui qui frappe, plus loin que le bout du manche.
+var main := Vector3(0.0, -1.6, 0.14)
+## De combien il s'écarte de la glace quand il est levé, en plus de tourner.
+var recul := Vector3(0.0, 0.0, 0.12)
 
 var _tete := Node3D.new()
 var _ecrase: float = 0.0
@@ -45,6 +52,14 @@ func _process(delta: float) -> void:
 	var taille := Vector3(1.0 + _ecrase * 0.7, 1.0 + _ecrase * 0.7, 1.0 - _ecrase)
 	# La face qui touche la glace ne bouge pas : c'est le reste qui s'écrase dessus.
 	_tete.transform = Transform3D(Basis.from_scale(taille), contact - contact * taille)
+
+
+## La boîte qui contient tout l'outil, pour bien le cadrer au magasin.
+func boite() -> AABB:
+	var tout := AABB()
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		tout = m.get_aabb() if tout.size == Vector3.ZERO else tout.merge(m.get_aabb())
+	return tout
 
 
 func _ajouter(maillage: Mesh, matiere: Material, parent: Node3D) -> void:

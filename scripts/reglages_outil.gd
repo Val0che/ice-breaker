@@ -15,15 +15,18 @@ extends Resource
 ## Chance de coup critique (0,07 = 7 %).
 @export_range(0.0, 1.0) var critique: float = 0.07
 
+## Énergie d'un coup, comparée à un coup normal. 0,25 = quatre fois moins.
+@export_range(0.05, 3.0) var effort: float = 1.0
+
 @export_group("Geste")
 ## Secondes entre deux coups. Plus l'outil est lourd, plus c'est long.
-@export_range(0.1, 2.0) var cadence: float = 0.38
+@export_range(0.05, 2.0) var cadence: float = 0.38
 ## Secondes entre le clic et l'impact. Plus court = plus nerveux.
 @export_range(0.03, 0.4) var descente: float = 0.075
 ## Secondes où la tête reste collée à la glace.
 @export_range(0.0, 0.3) var contact: float = 0.05
 ## Jusqu'où on le lève, en degrés.
-@export_range(5.0, 45.0) var levee: float = 16.0
+@export_range(0.0, 45.0) var levee: float = 16.0
 ## 0 = il remonte tout droit. 1 = il rebondit et se balance.
 @export_range(0.0, 1.0) var rebond: float = 0.0
 
