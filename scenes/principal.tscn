@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
 [ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://scenes/magasin.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/choix_cartes.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/bilan.tscn" id="24"]
+
+[ext_resource type="PackedScene" path="res://scenes/bourse.tscn" id="25"]
 
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
@@ -79,6 +81,8 @@ sauvegarde = NodePath("../Sauvegarde")
 [node name="ChoixCartes" parent="." instance=ExtResource("23")]
 
 [node name="Bilan" parent="." instance=ExtResource("24")]
+
+[node name="Bourse" parent="." instance=ExtResource("25")]
 
 [node name="Sons" parent="." instance=ExtResource("8")]
 

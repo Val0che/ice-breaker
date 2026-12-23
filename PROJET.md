@@ -37,6 +37,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - Facture de bois : 110 $ après la 3e manche. La rater arrête l'expédition.
 - Le chevalier est un pari. Le viser prend presque toute l'énergie, mais il rend 10 d'énergie, lâche des pièces et frappe avec nous jusqu'à la fin de la manche.
 - Après 12 secondes, le froid mord de plus en plus fort. Sans ça, Réaction + Soupe chaude donnait des manches de 2 minutes.
+- **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
+- **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 110 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
 - Mesuré par robot, avec des cartes prises au hasard. Vieux piolet : 170 $ par expédition, facture payée 9 fois sur 12 en visant le chevalier, 10 sur 10 en l'ignorant. Piolet d'acier : 330 $, facture toujours payée. Un humain fera moins bien.
 
@@ -48,7 +50,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - Le froid ne commence qu'au premier coup.
 - Une pièce compte quand elle tombe dans la caisse. À 0 d'énergie, on attend les dernières pièces avant le résultat.
 - Il y a toujours au moins un gros bloc au départ.
-- La lanterne faiblit et le givre gagne l'écran quand l'énergie baisse.
+- Le feu faiblit et le givre gagne l'écran quand l'énergie baisse.
 - **Plus d'objectif en $** (décision de Valentin, 23 décembre 2026, qui remplace les objectifs du brief). Seule l'énergie termine la manche ; on ne peut pas la perdre.
 - **Pour l'étape 3 : la facture de bois du feu** (décision de Valentin, 23 décembre 2026). Toutes les 3 manches, il faut payer le bois, de plus en plus cher. Si on ne peut pas, l'expédition s'arrête. Il faut donc choisir entre acheter des cartes et garder de quoi payer. Rater un aventurier ne fait plus perdre : on continue sans lui. Cette facture remplace les objectifs par étage.
 - **Vue de 3/4** (demande de Valentin, 23 décembre 2026) : caméra à 42°, entre la première vue (22°) et la vue aérienne (60°) essayée le même jour, qu'il a trouvée bizarre. 10 places de blocs.
@@ -84,7 +86,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `manche.gd` | Tient les règles d'une manche : énergie, froid, fin. |
 | `champ.gd` | Choisit la taille des blocs, les fait tomber et trouve celui qu'on vise. |
 | `emplacement.gd` | Marque une place où un bloc peut tomber. |
-| `affichage.gd` | Écrit l'argent, la facture, l'énergie, le bloc visé et les mots qui s'envolent. |
+| `bourse.gd` | Le panneau d'argent, visible sur tous les écrans. |
+| `affichage.gd` | Écrit le but, l'énergie, le bloc visé et les mots qui s'envolent. |
 | `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. Le bloc du chevalier se referme si on arrête. |
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
 | `piolet.gd` | Anime le geste : descendre, rester planté, remonter. |
@@ -94,7 +97,8 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `modele_piece.gd`, `rendu_pieces.gd` | Dessinent une pièce, puis en affichent beaucoup d'un coup. |
 | `camera_jeu.gd` | Place la caméra selon les réglages, la secoue et suit un peu la souris. |
 | `sons.gd` | Joue les sons avec de petites variations. |
-| `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir la lanterne avec l'énergie. |
+| `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir le feu avec l'énergie. |
+| `feu.gd` | Le feu de bois : flammes, braises, étincelles et crépitement. |
 | `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine, et la remonte ensuite. |
 | `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd` | Listent les réglages visibles dans l'éditeur. |
 

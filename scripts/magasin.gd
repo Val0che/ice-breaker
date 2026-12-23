@@ -12,7 +12,6 @@ const FICHE: PackedScene = preload("res://scenes/fiche_outil.tscn")
 
 var _fiches: Array[FicheOutil] = []
 
-@onready var _cagnotte: Label = %Cagnotte
 @onready var _record: Label = %Record
 @onready var _outils: HBoxContainer = %Outils
 @onready var _depart: Button = %Partir
@@ -55,7 +54,6 @@ func _sur_choix(outil: ReglagesOutil) -> void:
 
 
 func _actualiser() -> void:
-	_cagnotte.text = "Cagnotte : %d $" % sauvegarde.cagnotte
 	_record.text = "Meilleure expédition : %d $" % sauvegarde.record if sauvegarde.record > 0 else ""
 	for fiche: FicheOutil in _fiches:
 		fiche.actualiser(sauvegarde.possede(fiche.outil), fiche.outil == outil_en_main(), sauvegarde.cagnotte)

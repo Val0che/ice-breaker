@@ -31,6 +31,7 @@ var _fin_chaine: int = 0
 @onready var _magasin: Magasin = $Magasin
 @onready var _choix: ChoixCartes = $ChoixCartes
 @onready var _bilan: Bilan = $Bilan
+@onready var _bourse: Bourse = $Bourse
 @onready var _pieces: Pieces = $PiecesLibres
 @onready var _sons: Sons = $Sons
 
@@ -48,8 +49,8 @@ func _ready() -> void:
 	_manche.plus_d_energie.connect(_sur_plus_d_energie)
 	_aventurier.frappe.connect(_sur_coup_allie)
 	_magasin.partir.connect(_partir)
-	_magasin.achat.connect(_sons.achat)
-	_choix.carte_prise.connect(_sons.carte_prise)
+	_magasin.achat.connect(_sur_achat)
+	_choix.carte_prise.connect(_sur_carte_prise)
 	_choix.continuer.connect(_etage_suivant)
 	_bilan.continuer.connect(_aller_au_magasin)
 	_aller_au_magasin()
@@ -64,6 +65,17 @@ func _aller_au_magasin() -> void:
 	_piolet.hide()
 	_decor.chaleur = 1.0
 	_magasin.ouvrir()
+	_bourse.au_magasin(_sauvegarde.cagnotte)
+
+
+func _sur_achat() -> void:
+	_sons.achat()
+	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
+
+
+func _sur_carte_prise() -> void:
+	_sons.carte_prise()
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
 
 
 func _partir() -> void:
@@ -89,6 +101,7 @@ func _commencer_manche() -> void:
 	_decor.chaleur = 1.0
 	_manche.preparer(_expedition.energie_max())
 	_affichage.debut(_expedition)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
 	_champ.remplir()
 	if _expedition.etage().captif != null:
 		_aventurier.geler(_expedition.etage().captif)
@@ -303,7 +316,7 @@ func _sur_piece_rangee(rang: int) -> void:
 	_sons.piece_rangee(rang)
 	_manche.pieces += 1
 	_expedition.gagner(1)
-	_affichage.montrer_argent(_expedition)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
 	if _expedition.argent == _expedition.facture():
 		_sons.facture_couverte()
 
@@ -328,9 +341,11 @@ func _attendre_resultat(delta: float) -> void:
 	_bouton_tenu = false
 	_piolet.hide()
 	_affichage.cacher()
-	_decor.chaleur = 1.0  # la lanterne se ravive, prête pour la suite
+	_decor.chaleur = 1.0  # le feu se ravive, prêt pour la suite
 	# La cagnotte est remplie tout de suite : fermer le jeu ne fait rien perdre.
 	_sauvegarde.verser(_manche.pieces)
+	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
+	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
 	if _expedition.manches_avant_facture() == 1:
 		_payer()
 	else:
@@ -340,13 +355,14 @@ func _attendre_resultat(delta: float) -> void:
 func _payer() -> void:
 	var avant: int = _expedition.argent
 	var paye: bool = _expedition.payer_facture()
+	_bourse.facture_reglee(_expedition, paye)
 	if paye and not _expedition.dernier_etage():
 		_choix.proposer(_expedition, _manche.pieces)
 		return
 	var nouveau_record: bool = _sauvegarde.noter_record(_expedition.recolte)
 	_decor.chaleur = 1.0 if paye else 0.0
 	_sons.bilan(paye)
-	_bilan.annoncer(_expedition, avant, paye, _sauvegarde.cagnotte, nouveau_record)
+	_bilan.annoncer(_expedition, avant, paye, nouveau_record)
 
 
 func _arreter_temps(duree: float) -> void:

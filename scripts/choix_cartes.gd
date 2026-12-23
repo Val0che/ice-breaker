@@ -11,8 +11,6 @@ var _expedition: Expedition
 var _gratuite: bool = true
 
 @onready var _titre: Label = %Titre
-@onready var _argent: Label = %Argent
-@onready var _facture: Label = %Facture
 @onready var _cartes: HBoxContainer = %Cartes
 @onready var _suite: Button = %Suite
 
@@ -51,10 +49,6 @@ func _sur_clic(fiche: FicheCarte) -> void:
 
 
 func _actualiser() -> void:
-	_argent.text = "Tu as %d $" % _expedition.argent
-	var reste: int = _expedition.manches_avant_facture() - 1
-	_facture.text = "Bois du feu : %d $, à payer dans %d manche%s" % [_expedition.facture(), reste, "s" if reste > 1 else ""]
-	_facture.modulate = Affichage.OR if _expedition.argent >= _expedition.facture() else Affichage.BLANC
 	for fiche: FicheCarte in _cartes.get_children():
 		fiche.actualiser(_gratuite, _expedition.argent)
 	_suite.disabled = _gratuite and _cartes.get_child_count() > 0

@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 ## « avant » est l'argent en poche au moment de payer.
-func annoncer(expedition: Expedition, avant: int, paye: bool, cagnotte: int, nouveau_record: bool) -> void:
+func annoncer(expedition: Expedition, avant: int, paye: bool, nouveau_record: bool) -> void:
 	_titre.text = "Expédition réussie !" if paye else "Le feu s'éteint..."
 	_titre.modulate = Affichage.OR if paye else Affichage.FROID
 	if paye:
@@ -34,14 +34,5 @@ func annoncer(expedition: Expedition, avant: int, paye: bool, cagnotte: int, nou
 	_record.text = "Nouveau record !" if nouveau_record else ""
 	_record.visible = nouveau_record
 	ouvrir()
-	_compter(cagnotte - expedition.recolte, cagnotte, expedition.recolte)
+	_cagnotte.text = "+%d $ dans ta cagnotte" % expedition.recolte
 	_suite.grab_focus()
-
-
-## La cagnotte se remplit sous les yeux du joueur.
-func _compter(depart: int, arrivee: int, recolte: int) -> void:
-	var ecrire := func(v: float) -> void: _cagnotte.text = "Cagnotte : %d $  (+%d $)" % [roundi(v), recolte]
-	ecrire.call(depart)
-	var t: Tween = create_tween()
-	t.tween_interval(0.4)
-	t.tween_method(ecrire, float(depart), float(arrivee), 0.8)

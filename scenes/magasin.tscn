@@ -34,15 +34,6 @@ theme_override_font_sizes/font_size = 52
 text = "Magasin d'outils"
 horizontal_alignment = 1
 
-[node name="Cagnotte" type="Label" parent="Fond/Centre/Lignes"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 38
-text = ""
-horizontal_alignment = 1
-modulate = Color(1, 0.79, 0.36, 1)
-
 [node name="Outils" type="HBoxContainer" parent="Fond/Centre/Lignes"]
 unique_name_in_owner = true
 layout_mode = 2

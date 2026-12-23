@@ -81,14 +81,6 @@ theme_override_font_sizes/font_size = 30
 text = ""
 horizontal_alignment = 1
 
-[node name="Compte" type="Label" parent="Ecran/Recolte"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 64
-text = ""
-horizontal_alignment = 1
-
 [node name="Captif" type="VBoxContainer" parent="Ecran/Recolte"]
 unique_name_in_owner = true
 visible = false
@@ -114,21 +106,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
-
-[node name="Facture" type="Label" parent="Ecran"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -344.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = 90.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 2
 
 [node name="Main" type="HBoxContainer" parent="Ecran"]
 unique_name_in_owner = true
