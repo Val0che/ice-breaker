@@ -1,0 +1,21 @@
+class_name ReglagesExpedition
+extends Resource
+## Les chiffres d'une expédition. À modifier dans l'éditeur, dans reglages/expedition.tres.
+
+@export var etages: Array[ReglagesEtage] = []
+
+@export_group("Bois du feu")
+## Prix du bois, à payer après chaque série de manches. Un prix par facture.
+@export var factures: Array[int] = [110]
+@export_range(1, 10) var manches_par_facture: int = 3
+
+@export_group("Cartes")
+@export var cartes: Array[ReglagesCarte] = []
+## Combien de cartes on propose entre deux étages.
+@export_range(1, 5) var choix: int = 3
+## Jusqu'où une Réaction en chaîne touche les blocs voisins, en mètres.
+@export_range(1.0, 6.0) var rayon_reaction: float = 2.9
+
+@export_group("Magasin")
+## Du premier outil au meilleur. Le premier est offert.
+@export var outils: Array[ReglagesOutil] = []

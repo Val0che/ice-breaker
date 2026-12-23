@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Coup précis"
+texte = "+{p} % de coups critiques."
+effet = 3
+valeur = 0.15
+rarete = 1
+prix = 16
+maximum = 3

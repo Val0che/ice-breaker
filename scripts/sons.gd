@@ -84,16 +84,34 @@ func arrivee_bloc(ampleur: float) -> void:
 	_jouer(arrivee, lerpf(-16.0, -4.0, clampf(ampleur, 0.0, 1.0)), _hauteur(ampleur) * randf_range(0.95, 1.05))
 
 
-func record_battu() -> void:
+## Un bloc casse à cause d'un autre : chaque maillon de la chaîne sonne plus aigu.
+func reaction(rang: int) -> void:
+	var demi_tons: int = GAMME[mini(rang, GAMME.size() - 1)]
+	_jouer(carillon, -9.0, pow(2.0, (demi_tons - 3) / 12.0))
+
+
+func facture_couverte() -> void:
 	_jouer(carillon, -5.0, 1.335)
+
+
+func carte_prise() -> void:
+	_jouer(carillon, -7.0, 1.12)
+
+
+func achat() -> void:
+	_jouer(gagne, -4.0, 1.0)
+
+
+func aventurier_libre() -> void:
+	_jouer(gagne, -2.0, 1.12)
 
 
 func plus_d_energie() -> void:
 	_jouer(froid, -4.0, 1.0)
 
 
-func resultat(nouveau_record: bool) -> void:
-	_jouer(gagne if nouveau_record else carillon, -4.0, 1.0)
+func bilan(reussi: bool) -> void:
+	_jouer(gagne if reussi else froid, -4.0, 1.0 if reussi else 0.8)
 
 
 func _hauteur(ampleur: float) -> float:

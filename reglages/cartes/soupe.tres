@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Soupe chaude"
+texte = "Chaque bloc cassé rend {v} d'énergie."
+effet = 6
+valeur = 1.0
+rarete = 1
+prix = 18
+maximum = 2

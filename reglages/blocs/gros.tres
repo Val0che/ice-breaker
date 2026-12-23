@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 chance = 15.0
-vie = 12
+vie = 120
 pieces = 17
 taille = Vector3(1.6, 1.7, 1.4)
 morceaux = 26

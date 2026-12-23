@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ReglagesEtage" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_etage.gd" id="1"]
+[ext_resource type="Resource" path="res://reglages/aventuriers/chevalier.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+but = "Libère le chevalier"
+solidite = 1.0
+butin = 1.4
+captif = ExtResource("2")

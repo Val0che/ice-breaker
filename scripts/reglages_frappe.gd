@@ -1,15 +1,13 @@
 class_name ReglagesFrappe
 extends Resource
-## Les chiffres du coup de piolet. À modifier dans l'éditeur, dans reglages/frappe.tres.
+## Les chiffres du geste, communs à tous les outils (leur puissance est dans reglages/outils/). À modifier dans l'éditeur, dans reglages/frappe.tres.
 
 @export_group("Coup")
-@export_range(1, 20) var degats: int = 1
 ## Secondes entre deux coups.
 @export_range(0.1, 1.0) var cadence: float = 0.38
 ## Secondes entre le clic et l'impact. Plus court = plus nerveux.
 @export_range(0.03, 0.2) var descente: float = 0.075
-## Chance de coup critique (0,07 = 7 %).
-@export_range(0.0, 1.0) var critique: float = 0.07
+## Un critique frappe autant de fois plus fort. Sa chance dépend de l'outil et des cartes.
 @export_range(1, 10) var multiplicateur_critique: int = 3
 
 @export_group("Sensation")

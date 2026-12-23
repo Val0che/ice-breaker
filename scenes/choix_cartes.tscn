@@ -1,0 +1,71 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/choix_cartes.gd" id="1"]
+[ext_resource type="Theme" path="res://reglages/theme_jeu.tres" id="2"]
+
+[node name="ChoixCartes" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1")
+
+[node name="Fond" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+color = Color(0.012, 0.03, 0.075, 0.62)
+
+[node name="Centre" type="CenterContainer" parent="Fond"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Lignes" type="VBoxContainer" parent="Fond/Centre"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titre" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 46
+text = ""
+horizontal_alignment = 1
+
+[node name="Consigne" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "Choisis une carte. Les suivantes se paient."
+horizontal_alignment = 1
+
+[node name="Cartes" type="HBoxContainer" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 22
+
+[node name="Argent" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 38
+text = ""
+horizontal_alignment = 1
+
+[node name="Facture" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+
+[node name="Suite" type="Button" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Suite"
+

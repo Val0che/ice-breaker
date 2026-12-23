@@ -1,9 +1,9 @@
 # Brise la glace
 
-**Étape en cours : 2. Une manche complète.** (Étape 1 validée par Valentin le 23 décembre 2026.)
+**Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
-**Prochaine action : Valentin joue une dizaine de manches et répond : est-ce que je relance de moi-même ?**
-On ne passe pas à l'étape 3 (cartes, expédition, aventurier) avant son accord.
+**Prochaine action : Valentin joue quelques expéditions et règle ce qui le gêne, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
+On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
 
 ## Lancer le jeu
 
@@ -14,12 +14,31 @@ Ouvrir le projet dans Godot 4.8, puis F5 (sur Mac : Cmd + B). Clic pour frapper,
 Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 - `reglages/vue.tres` : angle, distance et rotation de la caméra.
+- `reglages/outils/` : un fichier par piolet. Prix, puissance, critique, couleurs.
+- `reglages/cartes/` : un fichier par carte. Valeur, prix, rareté, maximum. Le texte suit la valeur tout seul.
+- `reglages/expedition.tres` : prix du bois du feu, cartes proposées, liste des étages.
+- `reglages/etages/` : un fichier par étage. Solidité, richesse des blocs, aventurier gelé.
+- `reglages/aventuriers/chevalier.tres` : vitesse à laquelle la glace se referme, énergie rendue, force du chevalier.
 - `reglages/manche.tres` : énergie, coût d'un coup, coût d'un coup par terre, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
-- `reglages/frappe.tres` : cadence, critique, arrêt à l'impact, ralenti, secousses, éclats.
+- `reglages/frappe.tres` : cadence, arrêt à l'impact, ralenti, secousses, éclats.
 - `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
 ## Décisions prises
+
+### Étape 3
+
+- **Magasin d'outils au début du jeu** (demande de Valentin, 23 décembre 2026) : on commence avec un vieux piolet faible et on en achète de meilleurs.
+- *À confirmer par Valentin* : 3 piolets seulement (0, 200 et 800 $).
+- *À confirmer par Valentin* : tout l'argent gagné dans une expédition, même ratée ou dépensé en cartes, va aussi dans une cagnotte gardée d'une partie à l'autre. Elle remplace les braises du brief. L'argent en poche repart à 0.
+- Les solidités sont en dizaines (petit 20, moyen 50, gros 120, géant 300) pour avoir des piolets de force intermédiaire : 8, 13 et 20. À l'étape 2, le piolet valait 10.
+- Le vieux piolet garde les mêmes sons, secousses et cadence. Il demande 3, 7 et 15 coups au lieu de 2, 5 et 12. L'énergie passe de 31 à 34 pour que les gros blocs restent permis.
+- Les blocs géants n'apparaissent qu'avec assez de puissance : piolet de givre, ou cartes.
+- Facture de bois : 110 $ après la 3e manche. La rater arrête l'expédition.
+- Le chevalier est un pari. Le viser prend presque toute l'énergie, mais il rend 10 d'énergie, lâche des pièces et frappe avec nous jusqu'à la fin de la manche.
+- Après 12 secondes, le froid mord de plus en plus fort. Sans ça, Réaction + Soupe chaude donnait des manches de 2 minutes.
+- La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
+- Mesuré par robot, avec des cartes prises au hasard. Vieux piolet : 170 $ par expédition, facture payée 9 fois sur 12 en visant le chevalier, 10 sur 10 en l'ignorant. Piolet d'acier : 330 $, facture toujours payée. Un humain fera moins bien.
 
 ### Étape 2
 
@@ -53,15 +72,23 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| `principal.gd` | Relie la souris, le piolet, les blocs, la manche, les effets et les sons. |
-| `manche.gd` | Tient les règles : énergie, pièces, record, fin. |
+| `principal.gd` | Enchaîne magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons. |
+| `expedition.gd` | Tient l'étage, l'argent, la facture et les cartes, et calcule ce qu'elles changent. |
+| `sauvegarde.gd` | Garde la cagnotte, les piolets et le record d'une partie à l'autre. |
+| `panneau.gd` | Ce que les écrans entre deux manches ont en commun : apparaître, puis accepter les clics. |
+| `magasin.gd`, `fiche_outil.gd` | Le magasin, et un piolet sur son étagère. |
+| `choix_cartes.gd`, `fiche_carte.gd` | Le choix entre deux étages, et une carte à l'écran. |
+| `icone_carte.gd` | Dessine le symbole de chaque carte. |
+| `bilan.gd` | La fin de l'expédition : facture, chevalier, cagnotte. |
+| `aventurier.gd` | Le chevalier : figé dans la glace, puis il bondit de bloc en bloc et frappe. |
+| `manche.gd` | Tient les règles d'une manche : énergie, froid, fin. |
 | `champ.gd` | Choisit la taille des blocs, les fait tomber et trouve celui qu'on vise. |
 | `emplacement.gd` | Marque une place où un bloc peut tomber. |
-| `affichage.gd` | Écrit les pièces, l'énergie, le bloc visé et le résultat. |
-| `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. |
+| `affichage.gd` | Écrit l'argent, la facture, l'énergie, le bloc visé et les mots qui s'envolent. |
+| `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. Le bloc du chevalier se referme si on arrête. |
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
 | `piolet.gd` | Anime le geste : descendre, rester planté, remonter. |
-| `modele_piolet.gd` | Sculpte le piolet. |
+| `modele_piolet.gd` | Sculpte le piolet, aux couleurs de l'outil choisi. |
 | `eclats.gd` | Fait voler les éclats, les morceaux et la poudre. |
 | `pieces.gd` | Fait jaillir les pièces puis les range dans la caisse. |
 | `modele_piece.gd`, `rendu_pieces.gd` | Dessinent une pièce, puis en affichent beaucoup d'un coup. |
@@ -69,9 +96,9 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `sons.gd` | Joue les sons avec de petites variations. |
 | `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir la lanterne avec l'énergie. |
 | `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine, et la remonte ensuite. |
-| `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd` | Listent les réglages visibles dans l'éditeur. |
+| `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd` | Listent les réglages visibles dans l'éditeur. |
 
-`outils/fabrique_sons.py` fabrique les sons. Le jeu n'en a pas besoin pour tourner.
+`outils/fabrique_sons.py` fabrique les sons. `outils/allege_personnage.py` retire d'un personnage KayKit les animations inutiles. Le jeu n'a besoin d'aucun des deux pour tourner.
 
 ## Exporter pour le Web
 

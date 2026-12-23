@@ -1,7 +1,7 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/affichage.gd" id="1"]
-[ext_resource type="FontFile" path="res://polices/LilitaOne-Regular.ttf" id="2"]
+[ext_resource type="Theme" path="res://reglages/theme_jeu.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/givre.gdshader" id="3"]
 
 [sub_resource type="FastNoiseLite" id="n"]
@@ -22,24 +22,6 @@ noise = SubResource("n")
 shader = ExtResource("3")
 shader_parameter/bruit = SubResource("nt")
 
-[sub_resource type="Theme" id="theme"]
-default_font = ExtResource("2")
-Label/colors/font_color = Color(1, 1, 1, 1)
-Label/colors/font_outline_color = Color(0.02, 0.05, 0.12, 0.85)
-Label/constants/outline_size = 10
-
-[sub_resource type="StyleBoxFlat" id="rail"]
-bg_color = Color(0.02, 0.05, 0.12, 0.7)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.02, 0.05, 0.12, 0.7)
-
 [sub_resource type="StyleBoxFlat" id="chaud"]
 bg_color = Color(1, 0.62, 0.24, 1)
 corner_radius_top_left = 7
@@ -47,49 +29,12 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="fond"]
-bg_color = Color(0.03, 0.07, 0.15, 0.9)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
-content_margin_left = 56.0
-content_margin_top = 34.0
-content_margin_right = 56.0
-content_margin_bottom = 34.0
-
-[sub_resource type="StyleBoxFlat" id="b1"]
-bg_color = Color(1, 0.7, 0.28, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 44.0
-content_margin_top = 14.0
-content_margin_right = 44.0
-content_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxFlat" id="b2"]
-bg_color = Color(1, 0.8, 0.45, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 44.0
-content_margin_top = 14.0
-content_margin_right = 44.0
-content_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxFlat" id="b3"]
-bg_color = Color(0.85, 0.52, 0.18, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 44.0
-content_margin_top = 14.0
-content_margin_right = 44.0
-content_margin_bottom = 14.0
+[sub_resource type="StyleBoxFlat" id="gel"]
+bg_color = Color(0.5, 0.82, 1, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="Affichage" type="CanvasLayer"]
 script = ExtResource("1")
@@ -108,7 +53,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = SubResource("theme")
+theme = ExtResource("2")
 
 [node name="BlocVise" type="Label" parent="Ecran"]
 unique_name_in_owner = true
@@ -144,6 +89,68 @@ theme_override_font_sizes/font_size = 64
 text = ""
 horizontal_alignment = 1
 
+[node name="Captif" type="VBoxContainer" parent="Ecran/Recolte"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="BarreCaptif" type="ProgressBar" parent="Ecran/Recolte/Captif"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("gel")
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false
+
+[node name="TexteCaptif" type="Label" parent="Ecran/Recolte/Captif"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Facture" type="Label" parent="Ecran"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -344.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 90.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+
+[node name="Main" type="HBoxContainer" parent="Ecran"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -72.0
+offset_right = 324.0
+offset_bottom = -22.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Flottants" type="Control" parent="Ecran"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Energie" type="VBoxContainer" parent="Ecran"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -173,67 +180,8 @@ custom_minimum_size = Vector2(480, 26)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_styles/background = SubResource("rail")
 theme_override_styles/fill = SubResource("chaud")
 max_value = 1.0
 step = 0.001
 show_percentage = false
 
-[node name="Panneau" type="CenterContainer" parent="Ecran"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 70.0
-
-[node name="Cadre" type="PanelContainer" parent="Ecran/Panneau"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("fond")
-
-[node name="Lignes" type="VBoxContainer" parent="Ecran/Panneau/Cadre"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Resultat" type="Label" parent="Ecran/Panneau/Cadre/Lignes"]
-modulate = Color(1, 0.79, 0.36, 1)
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 72
-text = ""
-horizontal_alignment = 1
-
-[node name="Detail" type="Label" parent="Ecran/Panneau/Cadre/Lignes"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 26
-text = ""
-horizontal_alignment = 1
-
-[node name="Record" type="Label" parent="Ecran/Panneau/Cadre/Lignes"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 24
-text = ""
-horizontal_alignment = 1
-
-[node name="Rejouer" type="Button" parent="Ecran/Panneau/Cadre/Lignes"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.16, 0.07, 0.02, 1)
-theme_override_colors/font_hover_color = Color(0.16, 0.07, 0.02, 1)
-theme_override_colors/font_focus_color = Color(0.16, 0.07, 0.02, 1)
-theme_override_colors/font_pressed_color = Color(0.16, 0.07, 0.02, 1)
-theme_override_colors/font_disabled_color = Color(0.16, 0.07, 0.02, 0.6)
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("b1")
-theme_override_styles/hover = SubResource("b2")
-theme_override_styles/pressed = SubResource("b3")
-theme_override_styles/disabled = SubResource("b3")
-theme_override_styles/focus = SubResource("b2")
-text = "Rejouer"

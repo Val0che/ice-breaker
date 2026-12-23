@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
 [ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
@@ -18,17 +18,38 @@
 [ext_resource type="PackedScene" path="res://scenes/affichage.tscn" id="16"]
 [ext_resource type="Resource" path="res://reglages/vue.tres" id="17"]
 
+[ext_resource type="Script" path="res://scripts/expedition.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/sauvegarde.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/aventurier.gd" id="20"]
+[ext_resource type="Resource" path="res://reglages/expedition.tres" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/magasin.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/choix_cartes.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/bilan.tscn" id="24"]
+
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
 frappe = ExtResource("2")
 
 [node name="Decor" parent="." instance=ExtResource("3")]
 
+[node name="Sauvegarde" type="Node" parent="."]
+script = ExtResource("19")
+
+[node name="Expedition" type="Node" parent="."]
+script = ExtResource("18")
+reglages = ExtResource("21")
+manche = ExtResource("15")
+
 [node name="Manche" type="Node" parent="."]
 script = ExtResource("14")
 reglages = ExtResource("15")
 
-[node name="Champ" parent="." instance=ExtResource("4")]
+[node name="Champ" parent="." node_paths=PackedStringArray("expedition") instance=ExtResource("4")]
+expedition = NodePath("../Expedition")
+
+[node name="Aventurier" type="Node3D" parent="." node_paths=PackedStringArray("champ")]
+script = ExtResource("20")
+champ = NodePath("../Champ")
 
 [node name="Piolet" parent="." instance=ExtResource("5")]
 
@@ -51,6 +72,13 @@ script = ExtResource("11")
 [node name="Effets" parent="." instance=ExtResource("6")]
 
 [node name="Affichage" parent="." instance=ExtResource("16")]
+
+[node name="Magasin" parent="." node_paths=PackedStringArray("sauvegarde") instance=ExtResource("22")]
+sauvegarde = NodePath("../Sauvegarde")
+
+[node name="ChoixCartes" parent="." instance=ExtResource("23")]
+
+[node name="Bilan" parent="." instance=ExtResource("24")]
 
 [node name="Sons" parent="." instance=ExtResource("8")]
 

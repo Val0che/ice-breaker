@@ -61,3 +61,8 @@ taille_max = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, 2.15)
 script = ExtResource("2")
 taille_max = 1
+
+[node name="Captif" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0.75)
+script = ExtResource("2")
+pour_captif = true
