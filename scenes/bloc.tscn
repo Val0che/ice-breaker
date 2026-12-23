@@ -13,5 +13,6 @@ material_override = ExtResource("3")
 cast_shadow = 0
 
 [node name="Pieces" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 material_override = ExtResource("4")
 script = ExtResource("5")

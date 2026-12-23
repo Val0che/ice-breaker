@@ -4,7 +4,7 @@ extends Node3D
 
 @export var matiere_neige: Material
 ## Demi-largeur et demi-profondeur de la glace, en mètres.
-@export var lac: Vector2 = Vector2(3.9, 2.9)
+@export var lac: Vector2 = Vector2(5.9, 3.9)
 
 ## 1 = pleine énergie, la lanterne brûle fort. 0 = elle s'éteint presque.
 var chaleur: float = 1.0
@@ -22,6 +22,7 @@ func _ready() -> void:
 	_bruit.frequency = 0.22
 	_bruit.fractal_octaves = 4
 	_former_congeres()
+	RenderingServer.global_shader_parameter_set("position_lampe", _lampe.global_position)
 
 
 func _process(delta: float) -> void:
@@ -35,15 +36,15 @@ func _process(delta: float) -> void:
 
 
 func _former_congeres() -> void:
-	const PAS_X: int = 120
-	const PAS_Z: int = 90
+	const PAS_X: int = 140
+	const PAS_Z: int = 110
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
 	for j: int in PAS_Z + 1:
 		for i: int in PAS_X + 1:
 			var x: float = lerpf(-15.0, 15.0, float(i) / PAS_X)
-			var z: float = lerpf(-15.0, 5.0, float(j) / PAS_Z)
+			var z: float = lerpf(-13.0, 9.0, float(j) / PAS_Z)
 			st.set_uv(Vector2(x, z) * 0.4)
 			st.add_vertex(Vector3(x, _hauteur(x, z), z))
 	for j: int in PAS_Z:

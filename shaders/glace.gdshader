@@ -100,7 +100,7 @@ void fragment() {
 		if (graines[c].w >= 0.0) {
 			epais += t;
 			float nuage = grain((p + dir * t * 0.5) * 0.9 + 0.2);
-			voile += t * smoothstep(0.52, 0.85, nuage) * 0.75;
+			voile += t * smoothstep(0.52, 0.85, nuage) * 0.35;
 		}
 		p += dir * t;
 		if (suivant < 0) { break; }
@@ -126,18 +126,22 @@ void fragment() {
 	// Ce qu'on voit derrière, dévié et teinté.
 	vec3 nv = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(n_douce, 0.0)).xyz);
 	vec3 nplat = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(normalize(normale_locale), 0.0)).xyz);
-	vec2 uv = SCREEN_UV - (nv.xy - nplat.xy * 0.75) * 0.075 * clamp(epais, 0.1, 1.0) * vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0);
-	float flou = cassure * 1.2 + voile * 1.5;
-	vec3 fond = vec3(textureLod(ecran, uv + vec2(0.0016, 0.0), flou).r, textureLod(ecran, uv, flou).g, textureLod(ecran, uv - vec2(0.0016, 0.0), flou).b);
+	// Vu de loin, le bloc est plus petit à l'écran : il doit dévier l'image d'autant moins.
+	float recul = min(1.83 * PROJECTION_MATRIX[1][1] / distance(CAMERA_POSITION_WORLD, (MODEL_MATRIX * vec4(local, 1.0)).xyz), 1.0);
+	vec2 frange = vec2(0.0008 * recul, 0.0);
+	vec2 uv = SCREEN_UV - (nv.xy - nplat.xy * 0.75) * 0.075 * recul * clamp(epais, 0.1, 1.0) * vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0);
+	float flou = (cassure * 1.2 + voile * 1.5) * recul;
+	vec3 fond = vec3(textureLod(ecran, uv + frange, flou).r, textureLod(ecran, uv, flou).g, textureLod(ecran, uv - frange, flou).b);
 	vec3 absorbe = exp(-epais * opacite * (vec3(1.0) - couleur) * vec3(1.3, 1.6, 1.0));
 	vec3 vue = fond * absorbe * 1.25;
 
 	// Lumière qui se diffuse dans la masse.
 	vec3 monde = (MODEL_MATRIX * vec4(local, 1.0)).xyz;
-	vec3 vl = LAMPE - monde;
-	float chaud = 1.6 * chaleur_lampe / (0.7 + dot(vl, vl) * 0.35);
+	vec3 vl = position_lampe - monde;
+	float chaud = 1.6 * chaleur_lampe / (1.5 + dot(vl, vl) * 0.12);
 	float masse = 1.0 - exp(-epais * (0.35 + opacite * 0.5));
 	float or_visible = 1.0 - 0.8 * smoothstep(0.12, 0.5, fond.r - fond.b);
+	vue += or_visible * couleur * vec3(0.06, 0.07, 0.08) * (1.0 - cassure); // un peu de corps, même là où la glace est mince
 	vue += or_visible * masse * couleur * (0.26 + 0.42 * smoothstep(0.0, 1.6, local.y));
 	vue += masse * COULEUR_LAMPE * chaud * 0.5;
 	vec3 blanc = givre(n, monde);
@@ -148,9 +152,9 @@ void fragment() {
 	float fresnel = 0.035 + 0.965 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
 	vec3 rm = normalize((MODEL_MATRIX * vec4(reflect(rd, n), 0.0)).xyz);
 	vec3 res = mix(vue, ciel(rm, monde), clamp(fresnel + 0.05, 0.0, 1.0)) + ciel(rm, monde) * 0.16;
-	float depoli = cassure * (0.2 + 0.22 * smoothstep(0.3, 0.8, g2)) + bord * bord * (0.12 + g2 * 0.4) + smoothstep(0.72, 0.95, bord + (g2 - 0.5) * 0.25) * 0.5 + arete * 0.6;
+	float depoli = cassure * (0.2 + 0.22 * smoothstep(0.3, 0.8, g2)) + bord * bord * (0.2 + g2 * 0.45) + smoothstep(0.72, 0.95, bord + (g2 - 0.5) * 0.25) * 0.5 + arete * 0.6;
 	res = mix(res, blanc * 1.35 + vec3(0.06, 0.12, 0.18), clamp(depoli, 0.0, 0.8));
-	float neige = (1.0 - cassure) * smoothstep(0.72, 0.9, normalize(normale_locale).y + (g2 - 0.5) * 0.5 + (g1 - 0.5) * 0.5);
+	float neige = (1.0 - cassure) * smoothstep(0.98, 1.22, normalize(normale_locale).y + (g2 - 0.5) * 0.6 + (g1 - 0.5) * 0.6 + bord * 0.2);
 	res = mix(res, givre(normalize(n + vec3(0.0, 0.6, 0.0)), monde) * 1.5, neige * 0.85);
 	res += halo * vec3(0.35, 0.6, 0.85) * 0.35;
 	res = mix(res, vec3(0.9, 1.05, 1.2) * (0.75 + impact.w), clamp(fissure, 0.0, 1.0) * 0.9);

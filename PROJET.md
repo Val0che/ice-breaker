@@ -16,7 +16,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `reglages/manche.tres` : énergie, coût d'un coup, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
 - `reglages/frappe.tres` : cadence, critique, arrêt à l'impact, ralenti, secousses, éclats.
-- `scenes/champ.tscn` : les 7 places où tombent les blocs. On peut les déplacer à la souris.
+- `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
 ## Décisions prises
 
@@ -31,6 +31,9 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - La lanterne faiblit et le givre gagne l'écran quand l'énergie baisse.
 - **Plus d'objectif en $** (décision de Valentin, 23 décembre 2026, qui remplace les objectifs du brief). Seule l'énergie termine la manche ; on ne peut pas la perdre.
 - **Pour l'étape 3 : la facture de bois du feu** (décision de Valentin, 23 décembre 2026). Toutes les 3 manches, il faut payer le bois, de plus en plus cher. Si on ne peut pas, l'expédition s'arrête. Il faut donc choisir entre acheter des cartes et garder de quoi payer. Rater un aventurier ne fait plus perdre : on continue sans lui. Cette facture remplace les objectifs par étage.
+- **Vue aérienne** (demande de Valentin, 23 décembre 2026), avec Bills Must Be Paid comme modèle : caméra à 60°, tout le lac à l'écran, 10 places de blocs. Pour changer l'angle : nœud `Camera` dans `scenes/principal.tscn`.
+- Vue de haut, la glace a moins de neige dessus pour qu'on voie les pièces, et le lac est lisse pour que les blocs ressortent.
+- La finesse de l'image ne descend plus sous 70 %, et remonte quand l'ordinateur suit.
 - Le défi d'une manche est de battre son record.
 - Le record s'efface quand on ferme le jeu : la sauvegarde est à l'étape 5.
 - Mesuré sur 75 manches jouées par un robot : une manche dure 10 s et rapporte 28 à 43 $. En médiane, 38 $ en visant les gros blocs, 33 $ en visant les petits.
@@ -62,7 +65,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `camera_jeu.gd` | Secoue la caméra et suit un peu la souris. |
 | `sons.gd` | Joue les sons avec de petites variations. |
 | `decor.gd` | Forme la neige et fait faiblir la lanterne avec l'énergie. |
-| `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine. |
+| `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine, et la remonte ensuite. |
 | `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd` | Listent les réglages visibles dans l'éditeur. |
 
 `outils/fabrique_sons.py` fabrique les sons. Le jeu n'en a pas besoin pour tourner.

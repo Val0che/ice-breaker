@@ -1,11 +1,13 @@
 class_name QualiteAuto
 extends Node
-## Si l'ordinateur peine, baisse un peu la finesse de l'image pour garder un jeu fluide.
+## Si l'ordinateur peine, baisse un peu la finesse de l'image, puis la remonte dès que ça va mieux.
 
-const PALIERS: Array[float] = [1.0, 0.8, 0.65, 0.5]
-const IMAGES_PAR_SECONDE_MINI: float = 48.0
+const PALIERS: Array[float] = [1.0, 0.85, 0.7]
+const IMAGES_PAR_SECONDE_MINI: float = 40.0
 
 var _palier: int = 0
+var _bonnes_mesures: int = 0
+var _mesures_voulues: int = 4  # double à chaque rechute, pour ne pas osciller
 var _chrono: float = 0.0
 var _images: int = 0
 var _debut: int = Time.get_ticks_msec() + 1500  # on ignore le démarrage
@@ -20,11 +22,25 @@ func _process(_delta: float) -> void:
 	_chrono = (maintenant - _debut) / 1000.0
 	if _chrono < 2.0:
 		return
-	if _images / _chrono < IMAGES_PAR_SECONDE_MINI and _palier < PALIERS.size() - 1:
-		_palier += 1
-		get_viewport().scaling_3d_scale = PALIERS[_palier]
+	# Un écran lent (30 images par seconde) n'est pas un ordinateur lent.
+	var ecran: float = DisplayServer.screen_get_refresh_rate()
+	var seuil: float = minf(IMAGES_PAR_SECONDE_MINI, ecran * 0.75) if ecran > 0.0 else IMAGES_PAR_SECONDE_MINI
+	if _images / _chrono < seuil:
+		_bonnes_mesures = 0
+		_mesures_voulues = mini(_mesures_voulues * 2, 64)
+		_changer(1)
+	else:
+		_bonnes_mesures += 1
+		if _bonnes_mesures >= _mesures_voulues:
+			_bonnes_mesures = 0
+			_changer(-1)
 	_images = 0
 	_debut = maintenant
+
+
+func _changer(sens: int) -> void:
+	_palier = clampi(_palier + sens, 0, PALIERS.size() - 1)
+	get_viewport().scaling_3d_scale = PALIERS[_palier]
 
 
 func _notification(what: int) -> void:
