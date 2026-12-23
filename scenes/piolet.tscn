@@ -8,6 +8,8 @@
 albedo_color = Color(0.78, 0.82, 0.88, 1)
 metallic = 0.35
 roughness = 0.32
+use_z_clip_scale = true
+z_clip_scale = 0.3
 
 [sub_resource type="FastNoiseLite" id="veines"]
 frequency = 0.02
@@ -23,10 +25,14 @@ noise = SubResource("veines")
 albedo_color = Color(0.5, 0.26, 0.12, 1)
 roughness = 0.62
 roughness_texture = SubResource("veinest")
+use_z_clip_scale = true
+z_clip_scale = 0.3
 
 [sub_resource type="StandardMaterial3D" id="cuir"]
 albedo_color = Color(0.62, 0.13, 0.08, 1)
 roughness = 0.8
+use_z_clip_scale = true
+z_clip_scale = 0.3
 
 [node name="Piolet" type="Node3D"]
 script = ExtResource("1")

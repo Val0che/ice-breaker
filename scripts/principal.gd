@@ -80,11 +80,10 @@ func _process(delta: float) -> void:
 		_affichage.cacher_bloc_vise()
 	else:
 		var sur_bloc: bool = visee.has("bloc")
+		_piolet.viser(visee["point"])
 		if sur_bloc:
-			_piolet.viser(visee["point"], (visee["bloc"] as Bloc).dehors(visee["point"]))
 			_montrer_bloc_vise(visee["bloc"])
 		else:
-			_piolet.viser(visee["point"], visee["normale"], Piolet.PENTE_SOL)
 			_affichage.cacher_bloc_vise()
 			# Par terre, un clic donne un seul coup. Sinon, garder le bouton enfoncé
 			# viderait l'énergie dans le vide dès qu'un bloc casse.

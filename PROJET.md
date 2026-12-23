@@ -34,7 +34,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Pour l'étape 3 : la facture de bois du feu** (décision de Valentin, 23 décembre 2026). Toutes les 3 manches, il faut payer le bois, de plus en plus cher. Si on ne peut pas, l'expédition s'arrête. Il faut donc choisir entre acheter des cartes et garder de quoi payer. Rater un aventurier ne fait plus perdre : on continue sans lui. Cette facture remplace les objectifs par étage.
 - **Vue de 3/4** (demande de Valentin, 23 décembre 2026) : caméra à 42°, entre la première vue (22°) et la vue aérienne (60°) essayée le même jour, qu'il a trouvée bizarre. 10 places de blocs.
 - **On peut taper par terre** (demande de Valentin, 23 décembre 2026) : le coup coûte 1 d'énergie et ne rapporte rien, pour que viser compte. Par terre, un clic donne un seul coup. Le clic maintenu ne tape que les blocs, sinon il viderait l'énergie dès qu'un bloc casse.
-- Le piolet s'oriente selon l'endroit visé : la pointe touche la glace, la tête et le manche restent dehors (`pose_pour` dans `piolet.gd`).
+- **Le piolet garde toujours la même orientation** (demande de Valentin, 23 décembre 2026). Il est dessiné devant la glace, donc sa pointe ne disparaît jamais. Pour l'orienter autrement : `DESSUS` et `MANCHE` dans `piolet.gd`.
 - La glace a moins de neige dessus pour qu'on voie les pièces, et le lac est lisse pour que les blocs ressortent.
 - La finesse de l'image ne descend plus sous 70 %, et remonte quand l'ordinateur suit.
 - Le défi d'une manche est de battre son record.

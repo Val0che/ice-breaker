@@ -107,13 +107,6 @@ func ecart(origine: Vector3, direction: Vector3) -> float:
 	return (centre - origine).cross(direction).length() - reglages.taille.y * 0.5
 
 
-## La direction qui sort du bloc à cet endroit, sans tenir compte des petits creux.
-func dehors(point: Vector3) -> Vector3:
-	var demi: Vector3 = reglages.taille * 0.5
-	var p: Vector3 = (to_local(point) - Vector3.UP * demi.y) / demi
-	return global_basis * Vector3(p.x * absf(p.x), maxf(p.y, 0.0) * absf(p.y), p.z * absf(p.z)).normalized()
-
-
 ## x, z, rayon au sol, et présence de 0 (en l'air ou cassé) à 1 (posé).
 func ombre() -> Vector4:
 	var presence: float = (1.0 - _chute / HAUTEUR_CHUTE) if visible else 0.0
