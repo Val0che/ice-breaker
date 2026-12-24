@@ -12,16 +12,16 @@
 [ext_resource type="Resource" path="res://reglages/cartes/reaction.tres" id="10"]
 [ext_resource type="Resource" path="res://reglages/cartes/soupe.tres" id="11"]
 [ext_resource type="Resource" path="res://reglages/cartes/tison.tres" id="12"]
-[ext_resource type="Resource" path="res://reglages/outils/1_maillet.tres" id="13"]
-[ext_resource type="Resource" path="res://reglages/outils/2_marteau.tres" id="14"]
-[ext_resource type="Resource" path="res://reglages/outils/3_piolet.tres" id="15"]
-[ext_resource type="Resource" path="res://reglages/outils/4_masse.tres" id="16"]
-[ext_resource type="Resource" path="res://reglages/outils/5_marteau_piqueur.tres" id="17"]
+[ext_resource type="Resource" path="res://reglages/outils/1_hache_glace.tres" id="13"]
+[ext_resource type="Resource" path="res://reglages/outils/2_hache_feu.tres" id="14"]
+[ext_resource type="Resource" path="res://reglages/outils/3_hache_puissante.tres" id="15"]
+[ext_resource type="Resource" path="res://reglages/outils/4_ventilateur.tres" id="16"]
+[ext_resource type="Resource" path="res://reglages/outils/5_marteau_or.tres" id="17"]
 
 [resource]
 script = ExtResource("1")
 etages = [ExtResource("2"), ExtResource("3"), ExtResource("4")]
-factures = Array[int]([200])
+factures = Array[int]([120])
 manches_par_facture = 3
 cartes = [ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")]
 choix = 3

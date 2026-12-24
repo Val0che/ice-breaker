@@ -8,6 +8,8 @@ signal pose_au_sol
 signal casse(centre: Vector3)
 
 const HAUTEUR_CHUTE: float = 5.5
+const PAS_DU_FEU: float = 0.4  ## Secondes entre deux morsures du feu.
+const FLAMME: PackedScene = preload("res://scenes/flamme_bloc.tscn")
 
 var reglages: ReglagesBloc
 var vie: float = 0.0
@@ -16,6 +18,12 @@ var vie_max: float = 1.0
 var attente_regel: float = 0.0
 var regel: float = 0.0
 var actif: bool = false
+
+## Le feu de la hache : morsures qui restent, force de chacune, et attente avant la suivante.
+var _feu_reste: int = 0
+var _feu_degats: float = 0.0
+var _feu_attente: float = 0.0
+var _flamme: MeshInstance3D
 
 var _forme: FormeBloc
 var _degats: PackedFloat32Array
@@ -56,6 +64,7 @@ func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, r
 	attente_regel = 0.0
 	regel = 0.0
 	_depuis_coup = 0.0
+	eteindre()
 	_forme = forme
 	_sol = sol
 	_cap = Basis(Vector3.UP, cap)
@@ -91,6 +100,7 @@ func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, r
 func retirer() -> FormeBloc:
 	var rendue: FormeBloc = _forme
 	_forme = null
+	eteindre()
 	actif = false
 	visible = false
 	_retard = 0.0
@@ -180,6 +190,42 @@ func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1
 		return true
 	_perdre_morceaux(ici, part_usee)
 	return false
+
+
+## Le bloc prend feu. Un nouveau coup ravive le feu, sans l'additionner.
+func enflammer(degats: float, fois: int) -> void:
+	if not actif:
+		return
+	if _feu_reste <= 0:
+		_feu_attente = PAS_DU_FEU
+	_feu_reste = fois
+	_feu_degats = degats
+	if _flamme == null:
+		_flamme = FLAMME.instantiate()
+		add_child(_flamme)
+	_flamme.position = Vector3(0.0, reglages.taille.y * 0.5, 0.0)
+	_flamme.scale = Vector3.ONE * reglages.taille.y * 0.75
+	_flamme.show()
+
+
+func eteindre() -> void:
+	_feu_reste = 0
+	if _flamme != null:
+		_flamme.hide()
+
+
+## Le feu ronge le bloc petit à petit.
+func bruler(delta: float) -> void:
+	if _feu_reste <= 0:
+		return
+	_feu_attente -= delta
+	if _feu_attente > 0.0:
+		return
+	_feu_attente = PAS_DU_FEU
+	_feu_reste -= 1
+	encaisser(to_global(_centre_debout()), _feu_degats, Vector3.ZERO, 1, 0.25, 0.4)
+	if _feu_reste <= 0:
+		eteindre()
 
 
 func usure() -> float:
@@ -312,6 +358,7 @@ func _detacher(i: int, final: bool) -> void:
 
 func _eclater() -> void:
 	actif = false
+	eteindre()
 	var centre: Vector3 = to_global(_centre_debout())
 	for i: int in _forme.morceaux.size():
 		if _forme.morceaux[i].present:

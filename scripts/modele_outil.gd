@@ -17,6 +17,9 @@ var main := Vector3(0.0, -1.6, 0.14)
 ## De combien il s'écarte de la glace quand il est levé, en plus de tourner.
 var recul := Vector3(0.0, 0.0, 0.12)
 
+## Comment il est tourné quand il est accroché au mur du magasin.
+var cap_mur: float = PI * 0.5
+
 var _tete := Node3D.new()
 var _ecrase: float = 0.0
 var _vitesse: float = 0.0
@@ -58,7 +61,8 @@ func _process(delta: float) -> void:
 func boite() -> AABB:
 	var tout := AABB()
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		tout = m.get_aabb() if tout.size == Vector3.ZERO else tout.merge(m.get_aabb())
+		var ici: AABB = (global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+		tout = ici if tout.size == Vector3.ZERO else tout.merge(ici)
 	return tout
 
 

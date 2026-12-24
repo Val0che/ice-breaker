@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_marteau_or.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="or_poli"]
+albedo_color = Color(1, 0.76, 0.2, 1)
+metallic = 0.5
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.55, 0.06, 1)
+emission_energy_multiplier = 0.35
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="or_sombre"]
+albedo_color = Color(0.8, 0.47, 0.1, 1)
+metallic = 0.5
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.7, 0.3, 0.02, 1)
+emission_energy_multiplier = 0.2
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="rubis"]
+albedo_color = Color(0.95, 0.05, 0.14, 1)
+metallic = 0.1
+roughness = 0.08
+emission_enabled = true
+emission = Color(0.9, 0, 0.1, 1)
+emission_energy_multiplier = 0.7
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="manche"]
+albedo_color = Color(0.48, 0.07, 0.1, 1)
+metallic = 0
+roughness = 0.55
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("1")
+or_poli = SubResource("or_poli")
+or_sombre = SubResource("or_sombre")
+rubis = SubResource("rubis")
+manche = SubResource("manche")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/flamme_outil.gdshader" id="2"]
+
+[sub_resource type="FastNoiseLite" id="n"]
+seed = 8
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="nt"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("n")
+
+[sub_resource type="ShaderMaterial" id="flamme"]
+shader = ExtResource("2")
+shader_parameter/bruit = SubResource("nt")
+shader_parameter/force = 0.9
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(1.5, 1.7)
+center_offset = Vector3(0, 0.6, 0)
+
+[node name="Flamme" type="MeshInstance3D"]
+material_override = SubResource("flamme")
+cast_shadow = 0
+custom_aabb = AABB(-1.2, -1.2, -1.2, 2.4, 3.6, 2.4)
+mesh = SubResource("quad")

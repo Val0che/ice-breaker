@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/hache_puissante.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/masse_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/masse_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/masse_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/masse_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"hache_puissante"
+nom = "Hache puissante"
+texte = "Énorme et lente. Elle fend les gros blocs en quelques coups."
+prix = 500
+puissance = 42.0
+critique = 0.12
+cadence = 0.75
+descente = 0.12
+contact = 0.1
+levee = 24.0
+arret_impact = 0.1
+secousse = 1.5
+eclats = 2.4
+tremblement = 1.6
+fissures = 2.4
+couleur = Color(0.75, 0.55, 1, 1)
+etincelles = 10
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

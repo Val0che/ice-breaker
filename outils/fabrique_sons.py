@@ -151,26 +151,6 @@ for _ in range(75):
     i = H.integers(0, n - len(c)); s[i:i + len(c)] += c
 ecrit("feu", s, .6, stereo=True)
 
-# Maillet en caoutchouc : un choc mat, court et discret. Pas de note qui dure, car on l'entend des centaines de fois
-for i in range(4):
-    s = np.zeros(int(.16 * SR))
-    pose(s, coup_sourd(H.uniform(135, 155), 68, .09), 0, 1.0)
-    pose(s, filtre(bruit(.05) * np.exp(-temps(.05) * 110), [180, 850], "bandpass"), 0, 1.3)
-    pose(s, craquements(.05, 5), .004, .12)
-    ecrit(f"maillet_{i + 1}", espace(s, .05, .12), .55)
-
-# Marteau : claquement sec, acier qui tinte, et la glace qui se fend franchement
-for i in range(4):
-    s = np.zeros(int(.6 * SR))
-    pose(s, filtre(bruit(.008) * np.exp(-temps(.008) * 500), 2200, "highpass"), 0, 2.2)
-    pose(s, coup_sourd(230, 58, .24), 0, 1.7)
-    pose(s, filtre(bruit(.05) * np.exp(-temps(.05) * 90), [400, 2200], "bandpass"), 0, 1.5)
-    t = temps(.4); f = H.uniform(2050, 2250)
-    acier = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, a, k in [(1, 1, 16), (1.47, .6, 22), (2.32, .45, 34)])
-    pose(s, acier * np.minimum(1, t / .0004), 0, .22)
-    pose(s, craquements(.26, 38), .012, 1.15)
-    ecrit(f"marteau_{i + 1}", espace(s, .18))
-
 H = np.random.default_rng(21)
 # Masse : un choc très grave et lourd, puis la glace qui cède
 for i in range(4):
@@ -181,11 +161,27 @@ for i in range(4):
     pose(s, craquements(.3, 44), .03, .75)
     ecrit(f"masse_{i + 1}", espace(s, .16, .5), .9)
 
-# Marteau-piqueur : un petit « tac » mat et très court, huit fois par seconde. Discret, car il ne s'arrête jamais
+H = np.random.default_rng(33)
+# Hache de feu : le choc de la hache, puis une flamme qui s'embrase, douce et courte
 for i in range(4):
-    s = np.zeros(int(.09 * SR))
-    pose(s, coup_sourd(H.uniform(118, 128), 70, .07), 0, 1.0)
-    pose(s, filtre(bruit(.035) * np.exp(-temps(.035) * 150), [300, 1500], "bandpass"), 0, 1.0)
-    pose(s, craquements(.03, 4), .003, .16)
-    ecrit(f"piqueur_{i + 1}", espace(s, .04, .06), .42)
+    s = np.zeros(int(.5 * SR))
+    pose(s, coup_sourd(H.uniform(215, 240), 75, .17), 0, 1.4)
+    pose(s, filtre(bruit(.06) * np.exp(-temps(.06) * 80), [300, 1600], "bandpass"), 0, 1.3)
+    pose(s, craquements(.14, 14), .006, .6)
+    t = temps(.4); pose(s, filtre(bruit(.4), [140, 900], "bandpass") * np.minimum(1, t / .05) * np.exp(-t * 9), .02, 1.1)
+    ecrit(f"feu_coup_{i + 1}", espace(s, .1, .3), .8)
+
+# Ventilateur : de petites bouffées d'air sans attaque. À la suite, elles font un souffle continu et discret
+for i in range(4):
+    t = temps(.34); s = filtre(bruit(.34), [180, 1000], "bandpass") * np.sin(np.pi * t / .34) ** 2
+    ecrit(f"ventilo_{i + 1}", s, .3)
+
+# Marteau d'or : un choc lourd et rond, avec un court éclat de pièce
+for i in range(4):
+    s = np.zeros(int(.5 * SR))
+    pose(s, coup_sourd(H.uniform(195, 215), 48, .3), 0, 2.0)
+    pose(s, filtre(bruit(.08) * np.exp(-temps(.08) * 55), [200, 1500], "bandpass"), 0, 1.5)
+    pose(s, craquements(.22, 26), .015, .7)
+    pose(s, piece([1568, 1760, 1568, 2093][i], .2), .004, .2)
+    ecrit(f"or_coup_{i + 1}", espace(s, .14, .4), .85)
 print("Sons écrits.")

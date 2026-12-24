@@ -236,6 +236,9 @@ func _process(delta: float) -> void:
 		_decor.chaleur = _manche.part_energie()
 		if _aventurier.est_gele():
 			_affichage.montrer_captif(_champ.captif)
+	if _manche.peut_frapper():
+		for bloc: Bloc in _champ.tous():
+			bloc.bruler(delta)
 	_attendre_resultat(delta)
 
 
@@ -273,14 +276,27 @@ func _sur_impact() -> void:
 	# Un outil très rapide fait un petit effet à chaque coup, sinon l'image clignote.
 	var doux: float = clampf(outil.cadence / 0.38, 0.0, 1.0)
 	_eclats.poudre(point, normale, force * doux)
-	_eclats.flash(point + normale * 0.35, 1.6 * force * doux * doux)
+	_eclats.flash(point + normale * 0.35, 1.6 * force * doux * doux, outil.couleur)
+	_eclats.etincelles(point, normale, outil.etincelles, outil.couleur, force)
 	_camera.secouer(0.42 * force * frappe.secousse * outil.secousse, sens)
 	_outil.secouer(force * doux)
 	_arreter_temps(outil.arret_impact * force)
 	if critique:
 		_sur_critique(point)
 	bloc.encaisser(point, degats, sens, frappe.multiplicateur_critique if critique else 1, outil.tremblement, outil.fissures)
+	if outil.brulure > 0.0:
+		bloc.enflammer(outil.brulure, outil.brulure_fois)
+	if outil.souffle > 0.0:
+		_souffler_autour(bloc, point, degats * outil.souffle)
 	_manche.coup_porte(false, outil.effort)
+
+
+## Le vent du ventilateur use aussi les blocs d'à côté, sans bruit ni secousse.
+func _souffler_autour(bloc: Bloc, point: Vector3, degats: float) -> void:
+	for b: Bloc in _champ.voisins(bloc, _expedition.reglages.rayon_reaction):
+		var milieu: Vector3 = b.global_position + Vector3.UP * b.reglages.taille.y * 0.5
+		var sens: Vector3 = ((milieu - point) * Vector3(1, 0, 1)).normalized()
+		b.encaisser(milieu - sens * b.reglages.taille.x * 0.4, degats, sens, 1, 0.2, 0.3)
 
 
 func _sur_critique(point: Vector3) -> void:

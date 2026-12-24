@@ -110,7 +110,7 @@ func energie_max() -> float:
 
 ## Multiplie les pièces cachées dans les blocs.
 func butin() -> float:
-	return etage().butin * (1.0 + total(Effet.BUTIN))
+	return etage().butin * outil.butin * (1.0 + total(Effet.BUTIN))
 
 
 ## Aucun bloc ordinaire ne doit demander une trop grosse part de l'énergie.

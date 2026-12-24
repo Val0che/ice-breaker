@@ -5,13 +5,14 @@ extends Node3D
 const HAUT: float = 1.32  ## Hauteur du haut des outils.
 const PLACES: Array[float] = [-3.15, -2.12, -1.09, -0.06, 0.97]
 ## Longueur de chaque outil au mur : on sent la lignée grandir.
-const LONGUEURS: Array[float] = [1.7, 1.75, 1.95, 2.3, 2.25]
+const LONGUEURS: Array[float] = [1.85, 2.2, 2.3, 1.6, 2.2]
 const VALEUR_PIECE: int = 20  ## Une pièce sur le comptoir pour autant de $.
 const PILES: int = 30
 const PAR_PILE: int = 7
 
 var _supports: Array[Node3D] = []  ## Avance et recule.
 var _pivots: Array[Node3D] = []  ## Tourne.
+var _caps: Array[float] = []  ## Comment chacun est tourné au mur.
 var _choisi: int = 0
 var _survole: int = -1
 var _bruit := FastNoiseLite.new()
@@ -45,7 +46,8 @@ func accrocher(outils: Array[ReglagesOutil]) -> void:
 		# L'outil tourne autour de son milieu, et pend par le haut.
 		modele.position = -boite.get_center() * taille
 		support.position = Vector3(PLACES[i], HAUT - LONGUEURS[i] * 0.5, 0.0)
-		pivot.rotation.y = PI * 0.5
+		pivot.rotation.y = modele.cap_mur
+		_caps.append(modele.cap_mur)
 		_supports.append(support)
 		_pivots.append(pivot)
 		if i > 0:
@@ -114,7 +116,7 @@ func _process(delta: float) -> void:
 		if i == _choisi:
 			_pivots[i].rotation.y = wrapf(_pivots[i].rotation.y + delta * 0.8, -PI, PI)
 		else:
-			_pivots[i].rotation.y = lerp_angle(_pivots[i].rotation.y, PI * 0.5, doux)
+			_pivots[i].rotation.y = lerp_angle(_pivots[i].rotation.y, _caps[i], doux)
 	_projecteur.position.x = lerpf(_projecteur.position.x, PLACES[_choisi] + 0.5, doux)
 	# Sur un écran étroit, on garde toute la largeur du mur.
 	var ecran: Vector2 = get_viewport().get_visible_rect().size

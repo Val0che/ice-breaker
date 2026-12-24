@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/ventilateur.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/ventilo_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/ventilo_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/ventilo_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/ventilo_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"ventilateur"
+nom = "Ventilateur bleu brillant"
+texte = "Garde le clic enfoncé : il souffle aussi sur les blocs d'à côté."
+prix = 900
+puissance = 12.0
+critique = 0.04
+effort = 0.25
+cadence = 0.12
+descente = 0.04
+contact = 0.0
+levee = 0.0
+arret_impact = 0.0
+secousse = 0.08
+eclats = 0.4
+tremblement = 0.35
+fissures = 0.4
+souffle = 0.4
+couleur = Color(0.2, 0.6, 1, 1)
+etincelles = 2
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

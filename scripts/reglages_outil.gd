@@ -18,6 +18,16 @@ extends Resource
 ## Énergie d'un coup, comparée à un coup normal. 0,25 = quatre fois moins.
 @export_range(0.05, 3.0) var effort: float = 1.0
 
+@export_group("Pouvoirs")
+## Ce que le feu enlève à chaque morsure, après le coup. 0 = pas de feu.
+@export_range(0.0, 50.0) var brulure: float = 0.0
+## Nombre de morsures du feu.
+@export_range(0, 20) var brulure_fois: int = 0
+## Part du coup que reçoivent aussi les blocs voisins. 0,4 = 40 %.
+@export_range(0.0, 1.0) var souffle: float = 0.0
+## Multiplie les pièces cachées dans la glace.
+@export_range(1.0, 5.0) var butin: float = 1.0
+
 @export_group("Geste")
 ## Secondes entre deux coups. Plus l'outil est lourd, plus c'est long.
 @export_range(0.05, 2.0) var cadence: float = 0.38
@@ -43,6 +53,10 @@ extends Resource
 @export_range(0.0, 3.0) var fissures: float = 1.0
 
 @export_group("Aspect et son")
+## Couleur de l'éclair et des étincelles à l'impact.
+@export var couleur: Color = Color(0.6, 0.85, 1.0)
+## Nombre d'étincelles de cette couleur à chaque coup.
+@export_range(0, 40) var etincelles: int = 0
 @export var modele: PackedScene
 ## Un son est tiré au hasard à chaque coup.
 @export var sons: Array[AudioStream] = []

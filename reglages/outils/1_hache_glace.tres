@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/hache_glace.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/coup_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/coup_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/coup_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/coup_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"hache_glace"
+nom = "Hache de glace"
+texte = "Taillée dans le glacier : chaque coup te fatigue moins."
+prix = 0
+puissance = 12.0
+critique = 0.1
+effort = 0.8
+cadence = 0.38
+descente = 0.075
+contact = 0.07
+levee = 20.0
+arret_impact = 0.05
+secousse = 1.0
+eclats = 1.4
+fissures = 1.2
+couleur = Color(0.45, 0.85, 1, 1)
+etincelles = 6
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

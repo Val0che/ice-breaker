@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/hache_feu.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/feu_coup_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/feu_coup_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/feu_coup_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/feu_coup_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"hache_feu"
+nom = "Hache de feu"
+texte = "Elle met le feu à la glace, qui continue de fondre toute seule."
+prix = 200
+puissance = 15.0
+critique = 0.1
+cadence = 0.42
+descente = 0.08
+contact = 0.07
+levee = 22.0
+arret_impact = 0.055
+secousse = 1.1
+eclats = 1.2
+fissures = 1.4
+brulure = 6.0
+brulure_fois = 4
+couleur = Color(1, 0.42, 0.08, 1)
+etincelles = 14
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

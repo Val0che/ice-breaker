@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_hache.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="fer"]
+albedo_color = Color(0.46, 0.44, 0.62, 1)
+metallic = 0.2
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.2, 0.12, 0.45, 1)
+emission_energy_multiplier = 0.5
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="tranchant"]
+albedo_color = Color(0.9, 0.88, 1, 1)
+metallic = 0.2
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.55, 0.3, 1, 1)
+emission_energy_multiplier = 0.6
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="bois"]
+albedo_color = Color(0.5, 0.29, 0.14, 1)
+metallic = 0
+roughness = 0.6
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="poignee"]
+albedo_color = Color(0.38, 0.12, 0.5, 1)
+metallic = 0
+roughness = 0.6
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("1")
+fer = SubResource("fer")
+tranchant = SubResource("tranchant")
+bois = SubResource("bois")
+poignee = SubResource("poignee")
+double = true
+ampleur = 1.3
+longueur = 2.95

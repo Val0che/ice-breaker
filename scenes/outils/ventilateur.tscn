@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_ventilateur.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="bleu"]
+albedo_color = Color(0.04, 0.3, 1, 1)
+metallic = 0.3
+roughness = 0.12
+emission_enabled = true
+emission = Color(0, 0.25, 1, 1)
+emission_energy_multiplier = 0.7
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="pales"]
+albedo_color = Color(0.25, 0.75, 1, 1)
+metallic = 0.1
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.05, 0.6, 1, 1)
+emission_energy_multiplier = 0.9
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="blanc"]
+albedo_color = Color(0.8, 0.93, 1, 1)
+metallic = 0.2
+roughness = 0.25
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("1")
+bleu = SubResource("bleu")
+pales = SubResource("pales")
+blanc = SubResource("blanc")

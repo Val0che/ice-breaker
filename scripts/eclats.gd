@@ -12,6 +12,8 @@ var _age: PackedFloat32Array
 var _grosseur: PackedFloat32Array
 var _suivant: int = 0
 var _poudre_suivante: int = 0
+var _gerbes: Array[CPUParticles3D] = []  ## Les étincelles de couleur.
+var _gerbe_suivante: int = 0
 
 @onready var _rendu: MultiMeshInstance3D = $Eclats
 @onready var _poudres: Array[Node] = $Poudres.get_children()
@@ -27,6 +29,7 @@ func _ready() -> void:
 	_tour.resize(NOMBRE)
 	_age.resize(NOMBRE)
 	_grosseur.resize(NOMBRE)
+	_preparer_etincelles()
 	var mm: MultiMesh = _rendu.multimesh
 	mm.mesh = _maillage_eclat()
 	mm.instance_count = NOMBRE
@@ -63,13 +66,59 @@ func poudre(point: Vector3, normale: Vector3, force: float) -> void:
 	p.restart()
 
 
+func _preparer_etincelles() -> void:
+	var grain := SphereMesh.new()
+	grain.radius = 0.028
+	grain.height = 0.056
+	grain.radial_segments = 6
+	grain.rings = 3
+	var matiere := StandardMaterial3D.new()
+	matiere.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	matiere.vertex_color_use_as_albedo = true
+	var fonte := Curve.new()
+	fonte.add_point(Vector2(0, 1))
+	fonte.add_point(Vector2(1, 0))
+	for i: int in 4:
+		var p := CPUParticles3D.new()
+		p.mesh = grain
+		p.material_override = matiere
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.emitting = false
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.lifetime = 0.6
+		p.spread = 55.0
+		p.gravity = Vector3(0, -7, 0)
+		p.scale_amount_min = 0.4
+		p.scale_amount_max = 1.3
+		p.scale_amount_curve = fonte
+		add_child(p)
+		_gerbes.append(p)
+
+
+## Des étincelles de la couleur de l'outil.
+func etincelles(point: Vector3, normale: Vector3, nombre: int, couleur: Color, force: float) -> void:
+	if nombre <= 0:
+		return
+	var p: CPUParticles3D = _gerbes[_gerbe_suivante]
+	_gerbe_suivante = (_gerbe_suivante + 1) % _gerbes.size()
+	p.amount = nombre
+	p.color = couleur
+	p.global_position = point
+	p.direction = (normale + Vector3.UP * 0.8).normalized()
+	p.initial_velocity_min = 1.5 * force
+	p.initial_velocity_max = 4.5 * force
+	p.restart()
+
+
 func anneau(point: Vector3, taille: float) -> void:
 	_anneau.global_position = point + Vector3.UP * 0.12
 	_anneau.scale = Vector3.ONE * taille
 	_anneau.restart()
 
 
-func flash(point: Vector3, energie: float) -> void:
+func flash(point: Vector3, energie: float, couleur: Color = Color(0.6, 0.85, 1.0)) -> void:
+	_flash.light_color = couleur
 	_flash.global_position = point
 	_flash.light_energy = energie
 

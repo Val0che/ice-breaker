@@ -75,6 +75,13 @@ theme_override_font_sizes/font_size = 120
 text = "Ice
 Breaker"
 
+[node name="SousTitre" type="Label" parent="Fond/Marge/Menu"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.28, 1)
+theme_override_font_sizes/font_size = 38
+text = "Les haches magiques"
+
 [node name="Espace" type="Control" parent="Fond/Marge/Menu"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2

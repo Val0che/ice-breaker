@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/marteau_or.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/or_coup_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/or_coup_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/or_coup_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/or_coup_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"marteau_or"
+nom = "Marteau d'or"
+texte = "Le plus fort de tous. La glace cache deux fois plus de pièces !"
+prix = 1500
+puissance = 48.0
+critique = 0.15
+cadence = 0.5
+descente = 0.09
+contact = 0.08
+levee = 26.0
+arret_impact = 0.09
+secousse = 1.4
+eclats = 2.0
+tremblement = 1.4
+fissures = 2.0
+butin = 2.0
+couleur = Color(1, 0.78, 0.2, 1)
+etincelles = 18
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])
