@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://reglages/frappe.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/decor.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/champ.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/piolet.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/outil_tenu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/effets.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/caisse.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/sons.tscn" id="8"]
@@ -86,7 +86,7 @@ expedition = NodePath("../../Expedition")
 script = ExtResource("20")
 champ = NodePath("../Champ")
 
-[node name="Piolet" parent="." instance=ExtResource("5")]
+[node name="OutilTenu" parent="." instance=ExtResource("5")]
 
 [node name="Caisse" parent="Banquise" instance=ExtResource("7")]
 transform = Transform3D(0.906, 0, 0.423, 0, 1, 0, -0.423, 0, 0.906, -4.05, 0, 2.25)

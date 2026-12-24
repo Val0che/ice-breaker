@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ReglagesOutil" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_outil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/outils/marteau_piqueur.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://sons/piqueur_1.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://sons/piqueur_2.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://sons/piqueur_3.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://sons/piqueur_4.wav" id="s4"]
+
+[resource]
+script = ExtResource("1")
+id = &"marteau_piqueur"
+nom = "Marteau-piqueur"
+texte = "Garde le clic enfoncé : il pulvérise tout."
+prix = 3000
+puissance = 14.0
+critique = 0.04
+effort = 0.25
+cadence = 0.12
+descente = 0.04
+contact = 0.0
+levee = 0.0
+rebond = 0.0
+arret_impact = 0.0
+secousse = 0.15
+eclats = 0.45
+tremblement = 0.35
+fissures = 0.4
+modele = ExtResource("2")
+sons = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])

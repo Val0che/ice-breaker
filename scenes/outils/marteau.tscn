@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_marteau.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="acier"]
+albedo_color = Color(0.7, 0.76, 0.84, 1)
+metallic = 0.45
+roughness = 0.3
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="bois"]
+albedo_color = Color(0.5, 0.26, 0.12, 1)
+metallic = 0.0
+roughness = 0.6
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="gaine"]
+albedo_color = Color(0.1, 0.16, 0.3, 1)
+metallic = 0.0
+roughness = 0.8
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("1")
+acier = SubResource("acier")
+bois = SubResource("bois")
+gaine = SubResource("gaine")

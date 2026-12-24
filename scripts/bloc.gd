@@ -160,7 +160,8 @@ func _en_monde(r: Dictionary) -> Dictionary:
 
 ## Encaisse un coup. Renvoie vrai si le bloc vient de casser.
 ## « force » ne change que l'effet visuel : 1 pour un coup normal, 3 pour un critique.
-func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1) -> bool:
+## « tremblement » et « fissures » viennent de l'outil.
+func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1, tremblement: float = 1.0, fissures: float = 1.0) -> bool:
 	if not actif:
 		return false
 	vie = maxf(vie - degats, 0.0)
@@ -170,10 +171,10 @@ func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1
 	_impact = Vector4(ici.x, ici.y, ici.z, 1.0 + 0.35 * (force - 1))
 	for i: int in _degats.size():
 		var distance: float = _forme.morceaux[i].centre.distance_to(ici)
-		var local: float = (0.42 + 0.12 * force) * exp(-distance * distance * 3.2)
+		var local: float = (0.42 + 0.12 * force) * exp(-distance * distance * 3.2) * fissures
 		_degats[i] = clampf(maxf(_degats[i] + local, part_usee * 0.55), 0.0, 1.0)
-	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * force)
-	_vitesse_ecrase -= 1.5 + 0.5 * force
+	_vitesse_penche += Vector3(direction.z, 0.0, -direction.x) * (0.9 + 0.35 * force) * tremblement
+	_vitesse_ecrase -= (1.5 + 0.5 * force) * tremblement
 	if vie <= 0.0:
 		_eclater()
 		return true

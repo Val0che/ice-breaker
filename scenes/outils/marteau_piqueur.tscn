@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/modele_marteau_piqueur.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="jaune"]
+albedo_color = Color(1, 0.68, 0.08, 1)
+metallic = 0.0
+roughness = 0.4
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="acier"]
+albedo_color = Color(0.7, 0.76, 0.84, 1)
+metallic = 0.5
+roughness = 0.3
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[sub_resource type="StandardMaterial3D" id="gomme"]
+albedo_color = Color(0.09, 0.1, 0.13, 1)
+metallic = 0.0
+roughness = 0.75
+use_z_clip_scale = true
+z_clip_scale = 0.3
+
+[node name="Modele" type="Node3D"]
+script = ExtResource("1")
+jaune = SubResource("jaune")
+acier = SubResource("acier")
+gomme = SubResource("gomme")

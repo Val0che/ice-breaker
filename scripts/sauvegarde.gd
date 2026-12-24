@@ -2,6 +2,9 @@ class_name Sauvegarde
 extends Node
 ## Garde sur l'ordinateur ce qui reste d'une partie à l'autre : la cagnotte, les outils achetés et le record.
 
+## Les outils retirés du magasin, avec leur prix : on rend l'argent à ceux qui les avaient achetés.
+const REPRIS: Dictionary[StringName, int] = {&"acier": 200, &"givre": 800}
+
 @export var fichier: String = "user://sauvegarde.cfg"
 
 var cagnotte: int = 0
@@ -18,6 +21,17 @@ func _enter_tree() -> void:
 	record = f.get_value("partie", "record", 0)
 	outils.assign(f.get_value("partie", "outils", []))
 	outil_en_main = f.get_value("partie", "outil_en_main", &"")
+	_rembourser()
+
+
+func _rembourser() -> void:
+	var rendu: int = 0
+	for id: StringName in REPRIS:
+		if outils.has(id):
+			outils.erase(id)
+			rendu += REPRIS[id]
+	if rendu > 0:
+		verser(rendu)
 
 
 func enregistrer() -> void:

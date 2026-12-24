@@ -7,7 +7,7 @@ extends Resource
 @export_range(0.0, 100.0) var chance: float = 25.0
 
 @export_group("Solidité et butin")
-## Solidité. Le vieux piolet enlève 8 par coup, le piolet d'acier 11.
+## Solidité. Le maillet enlève 8 par coup, le marteau 11.
 @export_range(1, 5000) var vie: int = 120
 ## Pièces cachées dans la glace.
 @export_range(0, 80) var pieces: int = 17

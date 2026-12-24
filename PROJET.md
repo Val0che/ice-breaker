@@ -2,7 +2,7 @@
 
 **Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
-**Prochaine action : Valentin joue quelques expéditions et règle ce qui le gêne, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
+**Prochaine action : Valentin essaie les 5 outils, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
 On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
 
 ## Lancer le jeu
@@ -14,7 +14,7 @@ Ouvrir le projet dans Godot 4.8, puis F5 (sur Mac : Cmd + B). Clic pour frapper,
 Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 - `reglages/vue.tres` : angle, distance et rotation de la caméra.
-- `reglages/outils/` : un fichier par piolet. Prix, puissance, critique, couleurs.
+- `reglages/outils/` : un fichier par outil. Prix, puissance, critique, rythme, rebond, secousses, éclats, fissures, sons.
 - `reglages/cartes/` : un fichier par carte. Valeur, prix, rareté, maximum. Le texte suit la valeur tout seul.
 - `reglages/expedition.tres` : prix du bois du feu, cartes proposées, liste des étages.
 - `reglages/etages/` : un fichier par étage. Solidité, richesse des blocs, aventurier gelé.
@@ -22,15 +22,22 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `reglages/manche.tres` : énergie, coût d'un coup, coût d'un coup par terre, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
 - `reglages/banquise.tres` : comment la glace bouge sur l'eau. « Force » règle tout d'un coup, 0 l'arrête.
-- `reglages/frappe.tres` : cadence, arrêt à l'impact, ralenti, secousses, éclats.
+- `reglages/frappe.tres` : ce qui est commun à tous les outils (ralenti, secousses, éclats).
 - `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
 ## Décisions prises
 
 ### Étape 3
 
+- **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.
+- Les 5 outils sont faits. Puissance et secondes entre deux coups : maillet 8 (0,38), marteau 11 (0,5), piolet 16 (0,45, critiques fréquents), masse 34 (0,85), marteau-piqueur 14 (0,12, chaque coup coûte 4 fois moins d'énergie : réglage « effort »).
+- Vérification courte (12 à 26 parties du robot par outil), argent en poche au moment de payer le bois, en médiane : maillet 173 $, marteau 291 $, piolet 649 $, masse 788 $, marteau-piqueur 1 294 $. À partir du piolet, un bois à 200 $ ne menace plus : ce sera le rôle des factures suivantes, à l'étape 4.
+- **Les manches ont des proportions réalistes** (demande de Valentin, 23 décembre 2026) : fins, et 2 à 3 fois plus longs que la tête. Les sons du maillet et du marteau sont validés, ne plus y toucher.
+- Les anciens piolets achetés sont remboursés dans la cagnotte au premier lancement (`REPRIS` dans `sauvegarde.gd`).
+- **La banquise bouge très légèrement, et les blocs voisins ne sautent pas** (décision de Valentin, 23 décembre 2026). Un mouvement plus fort, avec sursaut des blocs, a été essayé : il donne le mal de mer. Ne pas y revenir.
+- **Le maillet fait un choc mat et discret** (23 décembre 2026) : le « boing » du premier essai devenait insupportable à la longue. Un son de coup doit rester court, sans note qui dure.
+
 - **Magasin d'outils au début du jeu** (demande de Valentin, 23 décembre 2026) : on commence avec un vieux piolet faible et on en achète de meilleurs.
-- *À confirmer par Valentin* : 3 piolets seulement (0, 200 et 800 $).
 - *À confirmer par Valentin* : tout l'argent gagné dans une expédition, même ratée ou dépensé en cartes, va aussi dans une cagnotte gardée d'une partie à l'autre. Elle remplace les braises du brief. L'argent en poche repart à 0.
 - Les solidités sont en dizaines (petit 20, moyen 50, gros 120, géant 300) pour avoir des piolets de force intermédiaire : 8, 11 et 20. À l'étape 2, le piolet valait 10.
 - Le vieux piolet garde les mêmes sons, secousses et cadence. Il demande 3, 7 et 15 coups au lieu de 2, 5 et 12. L'énergie passe de 31 à 34 pour que les gros blocs restent permis.
@@ -45,7 +52,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - **Un feu de bois remplace la lanterne** (idée de Valentin, 23 décembre 2026), puisqu'on paie le bois. Ses flammes baissent avec l'énergie jusqu'aux braises, et il s'éteint si la facture n'est pas payée.
 - **L'argent est toujours visible, en haut à droite** (demande de Valentin, 23 décembre 2026) : en poche sur le prix du bois (« 64 / 200 $ »), et la cagnotte à part, en bleu avec un coffre.
 - La sauvegarde (cagnotte, piolets, record) arrive dès maintenant, car le magasin n'a pas de sens sans elle.
-- **Une carte seule aide un peu, c'est la combinaison qui devient forte.** Valentin (23 décembre 2026) trouvait que les premières cartes rendaient le jeu trop facile. Une seule carte prise après l'étage 1 rapportait de 10 à 80 $ de plus sur les étages 2 et 3 (70 $ sans carte) ; c'est maintenant de 13 à 52 $. Baissées : Piolet lourd 4 → 2, Acharnement 2 → 1 (et 5 coups au plus au lieu de 8), Réaction 15 → 12. Montées : Œil d'expert 25 → 50 %, Coup précis 15 → 20 %, Bouillotte 6 → 8, Tison 2 → 3. Soupe chaude 1 → 2 par bloc.
+- **Une carte seule aide un peu, c'est la combinaison qui devient forte.** Valentin (23 décembre 2026) trouvait que les premières cartes rendaient le jeu trop facile. Une seule carte prise après l'étage 1 rapportait de 10 à 80 $ de plus sur les étages 2 et 3 (70 $ sans carte) ; c'est maintenant de 13 à 52 $. Baissées : Gros bras (ancien « Piolet lourd ») 4 → 2, Acharnement 2 → 1 (et 5 coups au plus au lieu de 8), Réaction 15 → 12. Montées : Œil d'expert 25 → 50 %, Coup précis 15 → 20 %, Bouillotte 6 → 8, Tison 2 → 3. Soupe chaude 1 → 2 par bloc.
 - **Soupe chaude et Réaction : un seul exemplaire de chacune** (accord de Valentin, 23 décembre 2026). Soupe chaude était trop faible à 1. Mais deux Réactions avec Soupe chaude rapportaient environ 500 $ en deux étages.
 - Avec une seule carte, le robot ne paie presque jamais le bois au vieux piolet : il faut en combiner plusieurs.
 - **La banquise flotte** (idée de Valentin, 23 décembre 2026) : la mer entoure la glace. Quand un bloc casse, elle s'enfonce et penche de ce côté, puis se balance et se calme en 3 secondes environ. Un gros bloc la penche de 2 degrés, un petit à peine. Tout ce qui est posé dessus est rangé sous `Banquise` dans `principal.tscn`.
@@ -86,9 +93,9 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 |---|---|
 | `principal.gd` | Enchaîne magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons. |
 | `expedition.gd` | Tient l'étage, l'argent, la facture et les cartes, et calcule ce qu'elles changent. |
-| `sauvegarde.gd` | Garde la cagnotte, les piolets et le record d'une partie à l'autre. |
+| `sauvegarde.gd` | Garde la cagnotte, les outils et le record d'une partie à l'autre. |
 | `panneau.gd` | Ce que les écrans entre deux manches ont en commun : apparaître, puis accepter les clics. |
-| `magasin.gd`, `fiche_outil.gd` | Le magasin, et un piolet sur son étagère. |
+| `magasin.gd`, `fiche_outil.gd` | Le magasin, et un outil sur son étagère. |
 | `choix_cartes.gd`, `fiche_carte.gd` | Le choix entre deux étages, et une carte à l'écran. |
 | `icone_carte.gd` | Dessine le symbole de chaque carte. |
 | `bilan.gd` | La fin de l'expédition : facture, chevalier, cagnotte. |
@@ -101,8 +108,9 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `affichage.gd` | Écrit le but, l'énergie, le bloc visé et les mots qui s'envolent. |
 | `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. Le bloc du chevalier se referme si on arrête. |
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
-| `piolet.gd` | Anime le geste : descendre, rester planté, remonter. |
-| `modele_piolet.gd` | Sculpte le piolet, aux couleurs de l'outil choisi. |
+| `outil_tenu.gd` | Anime le geste de l'outil en main : descendre, toucher, remonter ou rebondir. |
+| `modele_outil.gd` | La base des modèles d'outils : sculpter une forme, et écraser une tête molle. |
+| `modele_maillet.gd`, `modele_marteau.gd`, `modele_piolet.gd`, `modele_masse.gd`, `modele_marteau_piqueur.gd` | Sculptent chacun leur outil. |
 | `eclats.gd` | Fait voler les éclats, les morceaux et la poudre. |
 | `pieces.gd` | Fait jaillir les pièces puis les range dans la caisse. |
 | `modele_piece.gd`, `rendu_pieces.gd` | Dessinent une pièce, puis en affichent beaucoup d'un coup. |

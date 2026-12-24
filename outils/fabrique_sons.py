@@ -48,6 +48,8 @@ def espace(x, v=.16, queue=.7):
     return x + fftconvolve(x, _rev)[:len(x)] * v
 
 def ecrit(nom, x, crete=.89, stereo=False):
+    """N'écrase pas un son déjà fait. Pour le refaire, supprimer son fichier d'abord."""
+    if os.path.exists(os.path.join(DEST, nom + ".wav")): return
     x = np.tanh(x / np.abs(x).max() * 1.35); x = x / np.abs(x).max() * crete
     if not stereo:
         n = int(.01 * SR); x[-n:] *= np.linspace(1, 0, n)
@@ -148,4 +150,42 @@ for _ in range(75):
     c = filtre(c, H.uniform(700, 3500), "highpass") * H.uniform(.4, 1) ** 3 * 7
     i = H.integers(0, n - len(c)); s[i:i + len(c)] += c
 ecrit("feu", s, .6, stereo=True)
+
+# Maillet en caoutchouc : un choc mat, court et discret. Pas de note qui dure, car on l'entend des centaines de fois
+for i in range(4):
+    s = np.zeros(int(.16 * SR))
+    pose(s, coup_sourd(H.uniform(135, 155), 68, .09), 0, 1.0)
+    pose(s, filtre(bruit(.05) * np.exp(-temps(.05) * 110), [180, 850], "bandpass"), 0, 1.3)
+    pose(s, craquements(.05, 5), .004, .12)
+    ecrit(f"maillet_{i + 1}", espace(s, .05, .12), .55)
+
+# Marteau : claquement sec, acier qui tinte, et la glace qui se fend franchement
+for i in range(4):
+    s = np.zeros(int(.6 * SR))
+    pose(s, filtre(bruit(.008) * np.exp(-temps(.008) * 500), 2200, "highpass"), 0, 2.2)
+    pose(s, coup_sourd(230, 58, .24), 0, 1.7)
+    pose(s, filtre(bruit(.05) * np.exp(-temps(.05) * 90), [400, 2200], "bandpass"), 0, 1.5)
+    t = temps(.4); f = H.uniform(2050, 2250)
+    acier = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, a, k in [(1, 1, 16), (1.47, .6, 22), (2.32, .45, 34)])
+    pose(s, acier * np.minimum(1, t / .0004), 0, .22)
+    pose(s, craquements(.26, 38), .012, 1.15)
+    ecrit(f"marteau_{i + 1}", espace(s, .18))
+
+H = np.random.default_rng(21)
+# Masse : un choc très grave et lourd, puis la glace qui cède
+for i in range(4):
+    s = np.zeros(int(.7 * SR))
+    pose(s, filtre(bruit(.012) * np.exp(-temps(.012) * 300), 1200, "highpass"), 0, .9)
+    pose(s, coup_sourd(H.uniform(165, 185), 36, .42), 0, 2.4)
+    pose(s, filtre(bruit(.12) * np.exp(-temps(.12) * 38), [120, 1100], "bandpass"), 0, 1.7)
+    pose(s, craquements(.3, 44), .03, .75)
+    ecrit(f"masse_{i + 1}", espace(s, .16, .5), .9)
+
+# Marteau-piqueur : un petit « tac » mat et très court, huit fois par seconde. Discret, car il ne s'arrête jamais
+for i in range(4):
+    s = np.zeros(int(.09 * SR))
+    pose(s, coup_sourd(H.uniform(118, 128), 70, .07), 0, 1.0)
+    pose(s, filtre(bruit(.035) * np.exp(-temps(.035) * 150), [300, 1500], "bandpass"), 0, 1.0)
+    pose(s, craquements(.03, 4), .003, .16)
+    ecrit(f"piqueur_{i + 1}", espace(s, .04, .06), .42)
 print("Sons écrits.")

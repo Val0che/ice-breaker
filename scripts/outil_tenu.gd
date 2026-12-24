@@ -1,36 +1,38 @@
-class_name Piolet
+class_name OutilTenu
 extends Node3D
-## Le piolet : il suit la visée, s'abat vite, reste planté un instant, puis remonte.
+## L'outil en main : il suit la visée, s'abat, reste posé un instant, puis remonte. Un outil lourd remonte lentement, un outil mou rebondit.
 
 signal impact
 
 enum Etat { REPOS, DESCENTE, PLANTE, REMONTEE }
 
-@export var reglages: ReglagesFrappe
-
-const POINTE := Vector3(0.0, 1.13, -0.6)
-const MAIN := Vector3(0.0, -1.6, 0.14)  ## Là où on tient le manche : tout tourne autour.
-const LEVEE: float = 16.0  ## Angle du piolet levé, en degrés.
-## Les matières du piolet (« Z Clip Scale » dans piolet.tscn) le dessinent toujours devant
-## la glace : la pointe ne disparaît jamais, quel que soit l'endroit visé.
-const DESSUS := Vector3(0.0, 1.0, 0.25)  ## Le côté opposé à la pointe, qui pique vers le bas.
-const MANCHE := Vector3(1.0, 0.25, 0.4)  ## Où part le manche : à droite, vers le joueur.
-const TEMPS_PLANTE: float = 0.05
+## Les matières des outils (« Z Clip Scale » dans scenes/outils/) les dessinent toujours devant
+## la glace : la tête ne disparaît jamais, quel que soit l'endroit visé.
 
 var _etat: Etat = Etat.REPOS
 var _temps: float = 0.0
 var _depuis_coup: float = 10.0
 var _cible := Vector3(0.0, 1.0, 0.7)
 var _cible_douce := Vector3(0.0, 1.0, 0.7)
-var _pose := Basis(orientation(DESSUS, MANCHE))
+var _pose := Basis.IDENTITY
 var _leve: float = 1.0  ## 1 = levé, 0 = planté
 var _leve_depart: float = 1.0
 var _tremble: float = 0.0
+var _outil: ReglagesOutil
+var _modele: ModeleOutil
 
 
-## Change l'allure du piolet.
-func habiller(outil: ReglagesOutil) -> void:
-	($Modele as ModelePiolet).habiller(outil)
+## Prend cet outil en main.
+func prendre(outil: ReglagesOutil) -> void:
+	_outil = outil
+	if _modele != null:
+		_modele.queue_free()
+	_modele = outil.modele.instantiate()
+	add_child(_modele)
+	_pose = Basis(orientation(_modele.dessus, _modele.vers_manche))
+	_etat = Etat.REPOS
+	_leve = 1.0
+	_depuis_coup = 10.0
 
 
 func viser(point: Vector3) -> void:
@@ -39,7 +41,7 @@ func viser(point: Vector3) -> void:
 
 ## Renvoie vrai si le coup part. Il faut que la cadence soit écoulée.
 func frapper() -> bool:
-	if _depuis_coup < reglages.cadence or _etat == Etat.DESCENTE:
+	if _depuis_coup < _outil.cadence or _etat == Etat.DESCENTE:
 		return false
 	_etat = Etat.DESCENTE
 	_temps = 0.0
@@ -50,14 +52,17 @@ func frapper() -> bool:
 
 func secouer(force: float) -> void:
 	_tremble = force
+	_modele.ecraser(force)
 
 
 func _process(delta: float) -> void:
+	if _outil == null:
+		return
 	_temps += delta
 	_depuis_coup += delta
 	match _etat:
 		Etat.DESCENTE:
-			var k: float = clampf(_temps / reglages.descente, 0.0, 1.0)
+			var k: float = clampf(_temps / _outil.descente, 0.0, 1.0)
 			_leve = _leve_depart * (1.0 - k * k)
 			_cible_douce = _cible_douce.lerp(_cible, k)
 			if k >= 1.0:
@@ -67,13 +72,15 @@ func _process(delta: float) -> void:
 				impact.emit()
 		Etat.PLANTE:
 			_leve = 0.0
-			if _temps > TEMPS_PLANTE:
+			if _temps > _outil.contact:
 				_etat = Etat.REMONTEE
 				_temps = 0.0
 		Etat.REMONTEE:
-			var duree: float = maxf(reglages.cadence - reglages.descente - TEMPS_PLANTE, 0.05)
+			var duree: float = maxf(_outil.cadence - _outil.descente - _outil.contact, 0.05)
 			var k: float = clampf(_temps / duree, 0.0, 1.0)
 			_leve = 1.0 - pow(1.0 - k, 2.6) + sin(k * PI) * 0.12
+			# Le rebond : il remonte trop haut, puis se balance.
+			_leve += sin(k * TAU * 1.5) * (1.0 - k) * _outil.rebond
 			if k >= 1.0:
 				_etat = Etat.REPOS
 		Etat.REPOS:
@@ -84,15 +91,15 @@ func _process(delta: float) -> void:
 	_placer()
 
 
-## Pose le piolet pour que sa pointe touche la cible, avec toujours la même orientation.
+## Pose l'outil pour que sa tête touche la cible, avec toujours la même orientation.
 func _placer() -> void:
-	var main: Vector3 = _cible_douce - _pose * (POINTE - MAIN)
-	var angle: float = deg_to_rad(LEVEE) * _leve + sin(_temps * 95.0) * _tremble * 0.03
+	var main: Vector3 = _cible_douce - _pose * (_modele.contact - _modele.main)
+	var angle: float = deg_to_rad(_outil.levee) * _leve + sin(_temps * 95.0) * _tremble * 0.03
 	var b: Basis = _pose * Basis(Vector3.RIGHT, angle)
-	global_transform = Transform3D(b, main - b * MAIN + _pose.z * 0.12 * _leve)
+	global_transform = Transform3D(b, main - b * _modele.main + _pose * _modele.recul * _leve)
 
 
-## L'orientation du piolet planté. C'est la même partout.
+## L'orientation de l'outil posé. C'est la même partout.
 static func orientation(dessus: Vector3, vers_manche: Vector3) -> Quaternion:
 	var manche: Vector3 = vers_manche.normalized()
 	var z: Vector3 = (dessus - manche * dessus.dot(manche)).normalized()
