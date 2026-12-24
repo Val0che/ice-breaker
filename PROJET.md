@@ -35,6 +35,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - Pas de bouton « Options » : les réglages et la musique viennent à l'étape 5, et un bouton ne doit jamais mener à rien.
 - Au magasin, les outils sont accrochés au mur en 3D. Cliquer un outil qu'on a déjà le prend en main ; cliquer un autre le montre de près, avec son prix. Ses chiffres sont verts s'ils sont meilleurs que ceux de l'outil en main, rouges sinon. Les pièces sur le comptoir suivent la cagnotte (une pièce pour 20 $).
 - **Échap ouvre un menu pendant l'expédition** (demande de Valentin, 23 décembre 2026) : Reprendre, Retour à l'accueil, Quitter le jeu (sauf dans un navigateur). Tout s'arrête, même le froid. Partir arrête l'expédition, et l'argent déjà gagné va dans la cagnotte, comme quand on perd.
+- **Le pointeur est caché pendant qu'on tape** (demande de Valentin, 23 décembre 2026), sans repère à la place. Il revient sur le bouton « Menu » et dans tous les menus.
 - Pour recadrer l'accueil : déplacer la caméra `VueAccueil` dans `scenes/principal.tscn`.
 
 - **Une seule lignée d'outils, du plus léger au plus impressionnant** (décision de Valentin, 23 décembre 2026). Elle remplace les 3 piolets : maillet en caoutchouc (départ), marteau (200 $), piolet (500 $), masse (1 200 $), marteau-piqueur (3 000 $). Les prix sont un point de départ. Chaque outil a son modèle, son rythme, son impact et son son.

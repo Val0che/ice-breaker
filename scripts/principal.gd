@@ -66,7 +66,9 @@ func _ready() -> void:
 	_choix.carte_prise.connect(_sur_carte_prise)
 	_choix.continuer.connect(_etage_suivant)
 	_bilan.continuer.connect(_voile.passer.bind(_aller_au_magasin))
-	_pause.ouverte.connect(func() -> void: _bouton_tenu = false)
+	_pause.ouverte.connect(func() -> void:
+		_bouton_tenu = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
 	_pause.accueil.connect(_voile.passer.bind(_abandonner.bind(_aller_a_l_accueil)))
 	_pause.quitter.connect(_abandonner.bind(get_tree().quit))
 	_aller_a_l_accueil()
@@ -200,8 +202,17 @@ func _notification(what: int) -> void:
 		_bouton_tenu = false
 
 
+## Pendant qu'on tape, l'outil suffit pour viser. Le pointeur revient dès qu'il y a quelque chose à cliquer.
+func _regler_pointeur() -> void:
+	var on_tape: bool = _pause.permise and not _choix.visible and not _bilan.visible and not _pause.bouton_survole()
+	var mode: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if on_tape else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
+
+
 func _process(delta: float) -> void:
 	_regler_temps()
+	_regler_pointeur()
 	var visee: Dictionary = _viser() if _manche.peut_frapper() else {}
 	if visee.is_empty():
 		_coup_en_attente = false

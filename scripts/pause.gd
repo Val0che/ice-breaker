@@ -30,6 +30,11 @@ func _ready() -> void:
 	_quitter.visible = not OS.has_feature("web")
 
 
+## La souris est sur le petit bouton « Menu ».
+func bouton_survole() -> bool:
+	return _bouton.visible and _bouton.is_hovered()
+
+
 func ouvrir() -> void:
 	if not permise or _fond.visible:
 		return
