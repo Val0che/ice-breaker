@@ -1,7 +1,9 @@
 extends Node3D
-## Le chef d'orchestre : il enchaîne magasin, manches et cartes, et relie la souris, l'outil, les blocs, les effets et les sons.
+## Le chef d'orchestre : il enchaîne accueil, magasin, manches et cartes, et relie la souris, l'outil, les blocs, les effets et les sons.
 
 const ATTENTE_RESULTAT_MAX: float = 4.0  ## Au cas où une pièce traînerait en route.
+const DUREE_GLISSE: float = 1.1  ## De l'accueil au jeu, en secondes.
+const CAP_ACCUEIL: float = 0.55  ## Le chevalier de l'accueil regarde vers la caméra.
 
 @export var frappe: ReglagesFrappe
 
@@ -15,6 +17,7 @@ var _fin_arret: int = 0
 var _attente_resultat: float = -1.0
 var _dernier_bloc: Bloc
 var _affilee: int = 0  ## Coups de suite sur le même bloc.
+var _a_verser: bool = false  ## L'argent de la manche n'est pas encore dans la cagnotte.
 var _chaine: int = 0  ## Blocs cassés par la réaction en cours.
 var _fin_chaine: int = 0
 
@@ -29,7 +32,12 @@ var _fin_chaine: int = 0
 @onready var _aventurier: Aventurier = $Banquise/Aventurier
 @onready var _expedition: Expedition = $Expedition
 @onready var _sauvegarde: Sauvegarde = $Sauvegarde
+@onready var _accueil: Accueil = $Accueil
+@onready var _vue_accueil: Camera3D = $VueAccueil
 @onready var _magasin: Magasin = $Magasin
+@onready var _eau: Node3D = $Eau
+@onready var _voile: Voile = $Voile
+@onready var _pause: Pause = $Pause
 @onready var _choix: ChoixCartes = $ChoixCartes
 @onready var _bilan: Bilan = $Bilan
 @onready var _bourse: Bourse = $Bourse
@@ -49,16 +57,40 @@ func _ready() -> void:
 	_pieces.piece_rangee.connect(_sur_piece_rangee)
 	_manche.plus_d_energie.connect(_sur_plus_d_energie)
 	_aventurier.frappe.connect(_sur_coup_allie)
-	_magasin.partir.connect(_partir)
+	_accueil.jouer.connect(_partir)
+	_accueil.magasin.connect(_voile.passer.bind(_aller_au_magasin))
+	_accueil.tout_efface.connect(_sur_achat)
+	_magasin.partir.connect(_voile.passer.bind(_partir))
+	_magasin.retour.connect(_voile.passer.bind(_aller_a_l_accueil))
 	_magasin.achat.connect(_sur_achat)
-	_magasin.tout_efface.connect(_sur_achat)
 	_choix.carte_prise.connect(_sur_carte_prise)
 	_choix.continuer.connect(_etage_suivant)
-	_bilan.continuer.connect(_aller_au_magasin)
-	_aller_au_magasin()
+	_bilan.continuer.connect(_voile.passer.bind(_aller_au_magasin))
+	_pause.ouverte.connect(func() -> void:
+		_bouton_tenu = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
+	_pause.accueil.connect(_voile.passer.bind(_abandonner.bind(_aller_a_l_accueil)))
+	_pause.quitter.connect(_abandonner.bind(get_tree().quit))
+	_aller_a_l_accueil()
 
 
-func _aller_au_magasin() -> void:
+## On s'en va en pleine expédition : on garde l'argent déjà gagné, comme quand on perd.
+func _abandonner(ensuite: Callable) -> void:
+	if _a_verser:
+		var en_route: int = _pieces.en_vol()  # celles qui n'ont pas encore atteint la caisse
+		_expedition.gagner(en_route)
+		_sauvegarde.verser(_manche.pieces + en_route)
+		_a_verser = false
+	_sauvegarde.noter_record(_expedition.recolte)
+	ensuite.call()
+
+
+## Range tout ce qui reste d'une manche.
+func _ranger() -> void:
+	_pause.permise = false
+	_attente_resultat = -1.0
+	_accueil.fermer()
+	_magasin.fermer()
 	_bilan.fermer()
 	_affichage.cacher()
 	_champ.vider()
@@ -66,8 +98,33 @@ func _aller_au_magasin() -> void:
 	_pieces.vider_caisse()
 	_outil.hide()
 	_decor.chaleur = 1.0
+
+
+## Le chevalier attend dans la glace, près du feu, derrière le menu.
+func _aller_a_l_accueil() -> void:
+	_ranger()
+	_montrer_banquise(true)
+	var captif: ReglagesAventurier = _expedition.reglages.etages[-1].captif
+	_champ.exposer(captif, CAP_ACCUEIL)
+	_aventurier.geler(captif)
+	_camera.aller(_vue_accueil.global_transform, _vue_accueil.fov)
+	_accueil.ouvrir(0.0)  # personne ne tape encore : le menu répond tout de suite
+	_bourse.au_magasin(_sauvegarde.cagnotte)
+
+
+func _aller_au_magasin() -> void:
+	_ranger()
+	_montrer_banquise(false)
 	_magasin.ouvrir()
 	_bourse.au_magasin(_sauvegarde.cagnotte)
+
+
+## Au magasin, on est à l'intérieur : inutile de dessiner la banquise.
+func _montrer_banquise(oui: bool) -> void:
+	_banquise.visible = oui
+	_eau.visible = oui
+	if oui:
+		_camera.make_current()
 
 
 func _sur_achat() -> void:
@@ -80,8 +137,19 @@ func _sur_carte_prise() -> void:
 	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
 
 
+## Depuis l'accueil, la caméra glisse jusqu'à sa place. Depuis le magasin, elle y est déjà.
 func _partir() -> void:
-	_magasin.fermer()
+	var depuis_accueil: bool = _accueil.visible
+	_ranger()
+	_montrer_banquise(true)
+	_camera.aller_au_jeu(DUREE_GLISSE if depuis_accueil else 0.0)
+	if depuis_accueil:
+		# Le grand bloc disparaît dans un nuage de neige.
+		var centre: Vector3 = _champ.captif.global_position + Vector3.UP * 1.1
+		for cote: Vector3 in [Vector3.UP, Vector3(-0.8, 0.2, 0.6), Vector3(0.8, 0.2, 0.6)]:
+			_eclats.poudre(centre + cote * 0.5, cote, 3.0)
+		_sons.arrivee_bloc(0.8)
+		await get_tree().create_timer(DUREE_GLISSE * 0.85).timeout
 	_expedition.commencer(_magasin.outil_en_main())
 	_outil.prendre(_expedition.outil)
 	_commencer_manche()
@@ -101,6 +169,8 @@ func _commencer_manche() -> void:
 	_affilee = 0
 	_outil.show()
 	_decor.chaleur = 1.0
+	_a_verser = true
+	_pause.permise = true
 	_manche.preparer(_expedition.energie_max())
 	_affichage.debut(_expedition)
 	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture())
@@ -132,8 +202,17 @@ func _notification(what: int) -> void:
 		_bouton_tenu = false
 
 
+## Pendant qu'on tape, l'outil suffit pour viser. Le pointeur revient dès qu'il y a quelque chose à cliquer.
+func _regler_pointeur() -> void:
+	var on_tape: bool = _pause.permise and not _choix.visible and not _bilan.visible and not _pause.bouton_survole()
+	var mode: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if on_tape else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
+
+
 func _process(delta: float) -> void:
 	_regler_temps()
+	_regler_pointeur()
 	var visee: Dictionary = _viser() if _manche.peut_frapper() else {}
 	if visee.is_empty():
 		_coup_en_attente = false
@@ -306,7 +385,7 @@ func _declencher_cartes(bloc: Bloc, centre: Vector3) -> void:
 		_flotter("Réaction ×%d" % (_chaine + 1), centre + Vector3.UP * 0.5, Affichage.OR, mini(28 + _chaine * 5, 64))
 	var cibles: Array[Bloc] = _champ.voisins(bloc, _expedition.reglages.rayon_reaction)
 	# Un petit délai, pour qu'on voie la casse courir de bloc en bloc.
-	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+	get_tree().create_timer(0.09, false).timeout.connect(func() -> void:
 		for b: Bloc in cibles:
 			_frapper_de_loin(b, centre, degats))
 
@@ -351,6 +430,7 @@ func _attendre_resultat(delta: float) -> void:
 	_decor.chaleur = 1.0  # le feu se ravive, prêt pour la suite
 	# La cagnotte est remplie tout de suite : fermer le jeu ne fait rien perdre.
 	_sauvegarde.verser(_manche.pieces)
+	_a_verser = false
 	_bourse.montrer_cagnotte(_sauvegarde.cagnotte)
 	_bourse.montrer_poche(_expedition, _expedition.manches_avant_facture() - 1)
 	if _expedition.manches_avant_facture() == 1:

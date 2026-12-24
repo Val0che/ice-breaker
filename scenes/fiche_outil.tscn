@@ -1,114 +1,148 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/fiche_outil.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="cadre"]
 bg_color = Color(0.03, 0.07, 0.15, 0.94)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.2, 0.3, 0.48, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-content_margin_left = 14.0
-content_margin_top = 16.0
-content_margin_right = 14.0
-content_margin_bottom = 20.0
-
-[sub_resource type="Environment" id="env"]
-background_mode = 1
-background_color = Color(0.03, 0.07, 0.15, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.6, 0.9, 1)
-ambient_light_energy = 1.0
-tonemap_mode = 3
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 26.0
 
 [node name="FicheOutil" type="PanelContainer"]
-custom_minimum_size = Vector2(238, 0)
+custom_minimum_size = Vector2(370, 0)
 theme_override_styles/panel = SubResource("cadre")
 script = ExtResource("1")
 
 [node name="Lignes" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Vue" type="SubViewportContainer" parent="Lignes"]
-custom_minimum_size = Vector2(206, 190)
-layout_mode = 2
-mouse_filter = 2
-stretch = true
-
-[node name="Rendu" type="SubViewport" parent="Lignes/Vue"]
-own_world_3d = true
-handle_input_locally = false
-msaa_3d = 2
-size = Vector2i(206, 190)
-render_target_update_mode = 3
-
-[node name="Air" type="WorldEnvironment" parent="Lignes/Vue/Rendu"]
-environment = SubResource("env")
-
-[node name="Camera" type="Camera3D" parent="Lignes/Vue/Rendu"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
-fov = 30.0
-
-[node name="Lampe" type="OmniLight3D" parent="Lignes/Vue/Rendu"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.6, 2.6)
-light_color = Color(1, 0.72, 0.42, 1)
-light_energy = 9.0
-omni_range = 8.0
-
-[node name="Lune" type="DirectionalLight3D" parent="Lignes/Vue/Rendu"]
-transform = Transform3D(-0.5, 0.35, -0.79, 0, 0.91, 0.41, 0.866, 0.2, -0.46, 0, 0, 0)
-light_color = Color(0.6, 0.78, 1, 1)
-light_energy = 2.2
-
-[node name="Incline" type="Node3D" parent="Lignes/Vue/Rendu"]
-transform = Transform3D(0.766, -0.643, 0, 0.643, 0.766, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="Pivot" type="Node3D" parent="Lignes/Vue/Rendu/Incline"]
-unique_name_in_owner = true
-transform = Transform3D(-0.26, 0, -0.966, 0, 1, 0, 0.966, 0, -0.26, 0, 0, 0)
-
-[node name="Modele" type="Node3D" parent="Lignes/Vue/Rendu/Incline/Pivot"]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+theme_override_constants/separation = 10
 
 [node name="Nom" type="Label" parent="Lignes"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 30
 text = ""
-horizontal_alignment = 1
 
 [node name="Texte" type="Label" parent="Lignes"]
 unique_name_in_owner = true
+modulate = Color(0.75, 0.84, 0.95, 1)
+custom_minimum_size = Vector2(314, 54)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = ""
-horizontal_alignment = 1
-modulate = Color(0.75, 0.84, 0.95, 1)
-custom_minimum_size = Vector2(206, 72)
 autowrap_mode = 2
 
-[node name="Puissance" type="Label" parent="Lignes"]
+[node name="Qualites" type="VBoxContainer" parent="Lignes"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="LignePuissance" type="HBoxContainer" parent="Lignes/Qualites"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Nom" type="Label" parent="Lignes/Qualites/LignePuissance"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Puissance"
+
+[node name="Puissance" type="Label" parent="Lignes/Qualites/LignePuissance"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+
+[node name="BarrePuissance" type="ProgressBar" parent="Lignes/Qualites"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="LigneVitesse" type="HBoxContainer" parent="Lignes/Qualites"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Nom" type="Label" parent="Lignes/Qualites/LigneVitesse"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Vitesse"
+
+[node name="Vitesse" type="Label" parent="Lignes/Qualites/LigneVitesse"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+
+[node name="BarreVitesse" type="ProgressBar" parent="Lignes/Qualites"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="LigneCritique" type="HBoxContainer" parent="Lignes/Qualites"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Nom" type="Label" parent="Lignes/Qualites/LigneCritique"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Coup critique"
+
+[node name="Critique" type="Label" parent="Lignes/Qualites/LigneCritique"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+
+[node name="BarreCritique" type="ProgressBar" parent="Lignes/Qualites"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Bas" type="VBoxContainer" parent="Lignes"]
+custom_minimum_size = Vector2(0, 106)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Etat" type="Label" parent="Lignes/Bas"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 24
 text = ""
 horizontal_alignment = 1
-modulate = Color(1, 0.79, 0.36, 1)
 
-[node name="Bouton" type="Button" parent="Lignes"]
+[node name="Acheter" type="Button" parent="Lignes/Bas"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"BoutonAchat"
+theme_override_font_sizes/font_size = 28
 text = ""
-

@@ -1,6 +1,6 @@
 class_name CameraJeu
 extends Camera3D
-## La caméra : elle se place selon reglages/vue.tres, tremble aux impacts, encaisse les coups et suit un peu la souris.
+## La caméra : elle se place selon reglages/vue.tres, glisse depuis l'accueil, tremble aux impacts, encaisse les coups et suit un peu la souris.
 
 @export var vue: ReglagesVue
 
@@ -10,14 +10,38 @@ var _zoom: float = 0.0
 var _derive := Vector2.ZERO
 ## Vue de loin, un même mouvement se voit moins : on l'agrandit d'autant.
 var _echelle: float = 1.0
+var _trajet: Tween
 var _bruit := FastNoiseLite.new()
 
 @onready var _repos: Transform3D = vue.placement()
+@onready var _champ_jeu: float = fov
 @onready var _champ: float = fov
 
 
 func _ready() -> void:
 	_bruit.frequency = 0.02
+	aller_au_jeu()
+
+
+## Glisse vers une autre place. Une durée de 0 y va tout de suite.
+func aller(place: Transform3D, champ: float, duree: float = 0.0) -> void:
+	if _trajet != null:
+		_trajet.kill()
+	if duree <= 0.0:
+		_placer(1.0, place, champ, place, champ)
+		return
+	_trajet = create_tween()
+	_trajet.tween_method(_placer.bind(_repos, _champ, place, champ), 0.0, 1.0, duree).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+## Revient à la vue du jeu, celle de reglages/vue.tres.
+func aller_au_jeu(duree: float = 0.0) -> void:
+	aller(vue.placement(), _champ_jeu, duree)
+
+
+func _placer(part: float, depart: Transform3D, champ_depart: float, arrivee: Transform3D, champ_arrivee: float) -> void:
+	_repos = depart.interpolate_with(arrivee, part)
+	_champ = lerpf(champ_depart, champ_arrivee, part)
 	_echelle = _repos.origin.length() * tan(deg_to_rad(_champ * 0.5)) / 1.83
 
 

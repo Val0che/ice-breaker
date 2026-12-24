@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Brise la glace"
+config/name="Ice Breaker"
 config/description="Casse la glace, récolte les pièces."
 run/main_scene="res://scenes/principal.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
