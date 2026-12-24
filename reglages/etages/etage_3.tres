@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1")
 but = "Libère le chevalier"
-solidite = 1.0
+solidite = 1.2
 butin = 1.4
 captif = ExtResource("2")

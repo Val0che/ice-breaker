@@ -13,6 +13,7 @@ var numero: int = 1  ## L'étage, à partir de 1.
 var argent: int = 0
 var recolte: int = 0  ## Tout ce qu'on a gagné, même déjà dépensé.
 var cartes: Dictionary[ReglagesCarte, int] = {}
+var achats: int = 0  ## Combien de cartes on a payées. Chacune rend les suivantes plus chères.
 var aventurier_libre: bool = false
 
 
@@ -22,6 +23,7 @@ func commencer(avec: ReglagesOutil) -> void:
 	argent = 0
 	recolte = 0
 	cartes.clear()
+	achats = 0
 	aventurier_libre = false
 
 
@@ -71,11 +73,17 @@ func tirer_cartes() -> Array[ReglagesCarte]:
 	return libres.slice(0, reglages.choix)
 
 
+## Ce que coûte une carte maintenant.
+func prix(carte: ReglagesCarte) -> int:
+	return carte.prix + achats * reglages.hausse_par_achat
+
+
 func prendre(carte: ReglagesCarte, gratuite: bool) -> bool:
 	if not gratuite:
-		if argent < carte.prix:
+		if argent < prix(carte):
 			return false
-		argent -= carte.prix
+		argent -= prix(carte)
+		achats += 1
 	cartes[carte] = cartes.get(carte, 0) + 1
 	return true
 

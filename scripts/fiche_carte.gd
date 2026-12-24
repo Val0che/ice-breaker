@@ -24,13 +24,13 @@ func montrer(laquelle: ReglagesCarte) -> void:
 	_texte.text = carte.texte_final()
 
 
-func actualiser(gratuite: bool, argent: int) -> void:
-	disabled = prise or (not gratuite and argent < carte.prix)
+func actualiser(gratuite: bool, argent: int, prix: int) -> void:
+	disabled = prise or (not gratuite and argent < prix)
 	modulate.a = 0.45 if disabled and not prise else 1.0
 	if prise:
 		_prix.text = "Prise !"
 	else:
-		_prix.text = "Gratuite" if gratuite else "%d $" % carte.prix
+		_prix.text = "Gratuite" if gratuite else "%d $" % prix
 
 
 func _grossir(taille: float) -> void:
