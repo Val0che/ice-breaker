@@ -7,7 +7,7 @@ extends Resource
 @export var nom: String = ""
 @export_multiline var texte: String = ""
 ## Pris dans la cagnotte. 0 = on l'a dès le début.
-@export_range(0, 5000) var prix: int = 0
+@export_range(0, 50000) var prix: int = 0
 
 @export_group("Coup")
 ## Ce qu'un coup enlève à un bloc. Un petit bloc a 20 de solidité, un gros 120.

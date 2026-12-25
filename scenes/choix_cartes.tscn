@@ -40,6 +40,15 @@ theme_override_font_sizes/font_size = 28
 text = "Choisis une carte. Les suivantes se paient, de plus en plus cher."
 horizontal_alignment = 1
 
+[node name="Suivant" type="Label" parent="Fond/Centre/Lignes"]
+unique_name_in_owner = true
+modulate = Color(0.5, 0.82, 1, 1)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+
 [node name="Cartes" type="HBoxContainer" parent="Fond/Centre/Lignes"]
 unique_name_in_owner = true
 layout_mode = 2

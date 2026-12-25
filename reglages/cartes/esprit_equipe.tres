@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Esprit d'équipe"
+texte = "Tes alliés font {p} % de dégâts en plus."
+effet = 12
+valeur = 0.6
+rarete = 1
+des_etage = 4
+prix = 24
+maximum = 3

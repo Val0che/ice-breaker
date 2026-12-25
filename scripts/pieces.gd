@@ -3,7 +3,7 @@ extends Node3D
 ## Les pièces libérées : elles jaillissent, rebondissent, puis filent dans la caisse.
 
 signal piece_tinte(point: Vector3)
-signal piece_rangee(rang: int)
+signal piece_rangee(rang: int, valeur: int)
 
 const NOMBRE: int = 160
 const TAS_MAX: int = 170
@@ -18,6 +18,7 @@ var _tour: PackedFloat32Array
 var _age: PackedFloat32Array
 var _attente: PackedFloat32Array
 var _depart: PackedVector3Array
+var _valeur: PackedInt32Array
 var _suivante: int = 0
 var _rang: int = 0
 var _depuis_rangee: float = 9.0
@@ -38,13 +39,14 @@ func _ready() -> void:
 	_age.fill(-1.0)
 	_attente.resize(NOMBRE)
 	_depart.resize(NOMBRE)
+	_valeur.resize(NOMBRE)
 	_rendu.multimesh.instance_count = NOMBRE
 	for i: int in NOMBRE:
 		_cacher(i)
 	_preparer_tas()
 
 
-func jaillir(positions: PackedVector3Array, origine: Vector3, force: float) -> void:
+func jaillir(positions: PackedVector3Array, origine: Vector3, force: float, valeur: int = 1) -> void:
 	origine = to_local(origine)
 	for monde: Vector3 in positions:
 		var p: Vector3 = to_local(monde)
@@ -58,6 +60,7 @@ func jaillir(positions: PackedVector3Array, origine: Vector3, force: float) -> v
 		_axe[i] = Vector3(randf_range(-1, 1), randf_range(-0.3, 0.3), randf_range(-1, 1)).normalized()
 		_tour[i] = randf_range(9, 20) * (1.0 if randf() < 0.5 else -1.0)
 		_age[i] = 0.0
+		_valeur[i] = valeur
 		_attente[i] = randf_range(0.75, 1.35)
 
 
@@ -68,6 +71,15 @@ func en_vol() -> int:
 		if a >= 0.0:
 			n += 1
 	return n
+
+
+## Ce que valent ces pièces-là, en $.
+func valeur_en_vol() -> int:
+	var somme: int = 0
+	for i: int in NOMBRE:
+		if _age[i] >= 0.0:
+			somme += _valeur[i]
+	return somme
 
 
 func vider_caisse() -> void:
@@ -113,7 +125,7 @@ func _ranger(i: int) -> void:
 	_secousse = minf(_secousse + 0.6, 1.5)
 	_dans_le_tas = mini(_dans_le_tas + 1, TAS_MAX)
 	_tas.multimesh.visible_instance_count = _dans_le_tas
-	piece_rangee.emit(_rang)
+	piece_rangee.emit(_rang, _valeur[i])
 	_rang += 1
 	_depuis_rangee = 0.0
 

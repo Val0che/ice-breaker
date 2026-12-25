@@ -6,6 +6,7 @@ const OR := Color(1.0, 0.79, 0.36)
 const BLANC := Color(0.93, 0.97, 1.0)
 const CHAUD := Color(1.0, 0.62, 0.24)
 const FROID := Color(0.5, 0.82, 1.0)
+const MAUDIT := Color(0.8, 0.55, 1.0)
 const FLOTTANTS_MAX: int = 12
 
 var _givre: float = 0.0
@@ -13,10 +14,11 @@ var _givre_voulu: float = 0.0
 
 @onready var _ecran: Control = $Ecran
 @onready var _titre: Label = %Titre
+@onready var _meteo: Label = %Meteo
 @onready var _captif: Control = %Captif
 @onready var _barre_captif: ProgressBar = %BarreCaptif
 @onready var _texte_captif: Label = %TexteCaptif
-@onready var _main: HBoxContainer = %Main
+@onready var _main: HFlowContainer = %Main
 @onready var _flottants: Control = %Flottants
 @onready var _texte_energie: Label = %TexteEnergie
 @onready var _barre_energie: ProgressBar = %BarreEnergie
@@ -25,8 +27,11 @@ var _givre_voulu: float = 0.0
 
 
 func debut(expedition: Expedition) -> void:
-	_titre.text = "Étage %d : %s" % [expedition.numero, expedition.etage().but.to_lower()]
+	_titre.text = "Étage %d / %d : %s" % [expedition.numero, expedition.reglages.etages.size(), expedition.etage().but.to_lower()]
 	_titre.modulate = BLANC
+	_meteo.visible = expedition.meteo != null
+	if expedition.meteo != null:
+		_meteo.text = "%s : %s" % [expedition.meteo.nom, expedition.meteo.texte]
 	_captif.visible = expedition.etage().captif != null
 	_texte_captif.text = ""
 	_montrer_cartes(expedition)
@@ -55,6 +60,12 @@ func montrer_captif(bloc: Bloc) -> void:
 func aventurier_libre(nom: String) -> void:
 	_captif.hide()
 	_titre.text = "%s est libre !" % nom
+	_titre.modulate = OR
+
+
+func glacier_brise() -> void:
+	_captif.hide()
+	_titre.text = "Le glacier est brisé !"
 	_titre.modulate = OR
 
 
@@ -90,12 +101,12 @@ func _montrer_cartes(expedition: Expedition) -> void:
 	for enfant: Node in _main.get_children():
 		enfant.queue_free()
 	for c: ReglagesCarte in expedition.cartes:
-		for i: int in expedition.cartes[c]:
-			var icone := IconeCarte.new()
-			icone.custom_minimum_size = Vector2(46, 46)
-			icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			icone.carte = c
-			_main.add_child(icone)
+		var icone := IconeCarte.new()
+		icone.custom_minimum_size = Vector2(38, 38)
+		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icone.carte = c
+		icone.nombre = expedition.cartes[c]
+		_main.add_child(icone)
 
 
 func _process(delta: float) -> void:

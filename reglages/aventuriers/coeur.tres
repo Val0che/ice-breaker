@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ReglagesAventurier" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_aventurier.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/coeur.tscn" id="2"]
+[ext_resource type="Resource" path="res://reglages/blocs/coeur.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+nom = "Le cœur du glacier"
+modele = ExtResource("2")
+bloc = ExtResource("3")
+echelle = 1.0
+arme = 3
+attente_regel = 1.6
+regel = 4000.0
+energie_rendue = 0.0

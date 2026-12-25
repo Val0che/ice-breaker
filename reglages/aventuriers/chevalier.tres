@@ -13,5 +13,5 @@ bloc = ExtResource("3")
 attente_regel = 1.6
 regel = 30.0
 energie_rendue = 10.0
-puissance = 20.0
+puissance = 16.7
 cadence = 1.1

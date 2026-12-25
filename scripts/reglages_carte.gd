@@ -2,7 +2,12 @@ class_name ReglagesCarte
 extends Resource
 ## Une carte. À modifier dans l'éditeur, dans reglages/cartes/.
 
-enum Effet { PUISSANCE, ENERGIE, BUTIN, CRITIQUE, ACHARNEMENT, REACTION, SOUPE, TISON }
+## Ajouter un effet à la fin seulement : les fichiers de cartes gardent son numéro.
+enum Effet {
+	PUISSANCE, ENERGIE, BUTIN, CRITIQUE, ACHARNEMENT, REACTION, SOUPE, TISON,
+	RAPIDITE, LARGE, POINT_FAIBLE, DERNIER_SOUFFLE, EQUIPE, DYNAMITE,
+	SANG_FROID, OUTIL_DORE, ECHO, SOLITAIRE, GROS_BLOCS, FILON,
+}
 enum Rarete { COMMUNE, RARE, LEGENDAIRE }
 
 @export var nom: String = ""
@@ -11,6 +16,8 @@ enum Rarete { COMMUNE, RARE, LEGENDAIRE }
 @export var effet: Effet
 @export var valeur: float = 1.0
 @export var rarete: Rarete = Rarete.COMMUNE
+## On ne la propose pas avant d'avoir atteint cet étage.
+@export_range(1, 10) var des_etage: int = 1
 ## Prix quand la carte gratuite est déjà prise.
 @export_range(0, 200) var prix: int = 12
 ## Combien de fois on peut l'avoir dans une expédition.

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Large frappe"
+texte = "Chaque coup touche aussi les blocs voisins, à {p} % de sa force."
+effet = 9
+valeur = 0.25
+rarete = 0
+des_etage = 4
+prix = 20
+maximum = 3
