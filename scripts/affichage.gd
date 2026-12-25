@@ -1,6 +1,6 @@
 class_name Affichage
 extends CanvasLayer
-## Tout ce qui s'écrit à l'écran pendant une manche : le but, l'énergie, le bloc visé, les cartes.
+## Tout ce qui s'écrit à l'écran pendant une manche : le but, l'énergie, les cartes.
 
 const OR := Color(1.0, 0.79, 0.36)
 const BLANC := Color(0.93, 0.97, 1.0)
@@ -20,7 +20,6 @@ var _givre_voulu: float = 0.0
 @onready var _flottants: Control = %Flottants
 @onready var _texte_energie: Label = %TexteEnergie
 @onready var _barre_energie: ProgressBar = %BarreEnergie
-@onready var _bloc_vise: Label = %BlocVise
 @onready var _remplissage: StyleBoxFlat = _barre_energie.get_theme_stylebox("fill")
 @onready var _matiere_givre: ShaderMaterial = %Givre.material
 
@@ -57,18 +56,6 @@ func aventurier_libre(nom: String) -> void:
 	_captif.hide()
 	_titre.text = "%s est libre !" % nom
 	_titre.modulate = OR
-
-
-## Sous la souris : combien de coups il demande, et combien il rapporte.
-func montrer_bloc_vise(ou: Vector2, coups: int, pieces: int) -> void:
-	_bloc_vise.text = "%d coup%s · %d $" % [coups, "s" if coups > 1 else "", pieces]
-	_bloc_vise.reset_size()
-	_bloc_vise.position = ou + Vector2(-_bloc_vise.size.x * 0.5, 26.0)
-	_bloc_vise.show()
-
-
-func cacher_bloc_vise() -> void:
-	_bloc_vise.hide()
 
 
 func dernieres_pieces() -> void:

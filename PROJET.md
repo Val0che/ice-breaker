@@ -2,7 +2,7 @@
 
 **Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
 
-**Prochaine action : Valentin essaie les 5 outils, l'accueil et la page magasin, puis fait tester à 3 personnes.** La question : est-ce qu'elles relancent une partie d'elles-mêmes ? Sinon, on change la mécanique avant d'ajouter quoi que ce soit.
+**Prochaine action : Valentin essaie la version plus difficile avec le maillet.** Les premiers joueurs ont aimé le jeu (24 décembre 2026). Une fois la difficulté validée, on passe à l'étape 4.
 On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
 
 ## Lancer le jeu
@@ -29,6 +29,12 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 
 ### Étape 3
 
+- **Jeu durci** (demande de Valentin, 24 décembre 2026) : en achetant toutes les cartes, il dépassait toujours les 200 $ avec le maillet. Les cartes remboursaient leur prix à chaque fois, donc il n'y avait aucun choix à faire.
+  - Les cartes coûtent 18 à 36 $ (avant : 12 à 24 $), et chaque carte payée ajoute 8 $ au prix des suivantes (`hausse_par_achat` dans `reglages/expedition.tres`). La première reste gratuite.
+  - La glace est plus solide : +10 % à l'étage 2, +20 % à l'étage 3 (`solidite` dans `reglages/etages/`).
+  - Le bois reste à 200 $ pour tous les outils, et les effets des cartes ne changent pas : les combos s'emballent toujours.
+  - Mesuré par un robot qui achète tout ce qu'il peut : au maillet, bois payé 6 fois sur 32 (avant : 52 fois sur 60). Au marteau : 15 fois sur 32. Sans rien acheter au maillet : presque jamais.
+- **On ne voit plus combien de coups demande un bloc, ni combien il rapporte** (demande de Valentin, 24 décembre 2026). Il faut juger à la taille, aux fissures et aux pièces dans la glace.
 - **Le jeu s'appelle « Ice Breaker »** (décision de Valentin, 23 décembre 2026 ; avant, « Brise la glace »). Godot range la sauvegarde dans un dossier au nom du jeu : au premier lancement, `sauvegarde.gd` reprend celle de l'ancien nom.
 
 - **Un écran d'accueil et une page magasin** (demande de Valentin, 23 décembre 2026). Le jeu s'ouvre sur l'accueil : Jouer, Magasin d'outils, Recommencer à zéro (s'il y a quelque chose à effacer), Quitter (sauf dans un navigateur). « Jouer » part tout de suite avec l'outil en main. Après une expédition, on arrive au magasin.
@@ -119,7 +125,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `banquise.gd` | Fait pencher et flotter la plaque de glace, avec tout ce qui est posé dessus. |
 | `emplacement.gd` | Marque une place où un bloc peut tomber. |
 | `bourse.gd` | Le panneau d'argent, visible sur tous les écrans. |
-| `affichage.gd` | Écrit le but, l'énergie, le bloc visé et les mots qui s'envolent. |
+| `affichage.gd` | Écrit le but, l'énergie, les cartes et les mots qui s'envolent. |
 | `bloc.gd` | Encaisse les coups, se fissure, perd des morceaux, éclate. Le bloc du chevalier se referme si on arrête. |
 | `forme_bloc.gd` | Découpe un glaçon en morceaux qui s'emboîtent. |
 | `outil_tenu.gd` | Anime le geste de l'outil en main : descendre, toucher, remonter ou rebondir. |

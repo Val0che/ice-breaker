@@ -14,6 +14,8 @@ extends Resource
 @export var cartes: Array[ReglagesCarte] = []
 ## Combien de cartes on propose entre deux étages.
 @export_range(1, 5) var choix: int = 3
+## Chaque carte payée ajoute autant de $ au prix des suivantes, jusqu'à la fin de l'expédition.
+@export_range(0, 50) var hausse_par_achat: int = 0
 ## Jusqu'où une Réaction en chaîne touche les blocs voisins, en mètres.
 @export_range(1.0, 6.0) var rayon_reaction: float = 2.9
 

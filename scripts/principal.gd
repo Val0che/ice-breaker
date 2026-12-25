@@ -216,14 +216,10 @@ func _process(delta: float) -> void:
 	var visee: Dictionary = _viser() if _manche.peut_frapper() else {}
 	if visee.is_empty():
 		_coup_en_attente = false
-		_affichage.cacher_bloc_vise()
 	else:
 		var sur_bloc: bool = visee.has("bloc")
 		_outil.viser(visee["point"])
-		if sur_bloc:
-			_montrer_bloc_vise(visee["bloc"])
-		else:
-			_affichage.cacher_bloc_vise()
+		if not sur_bloc:
 			# Par terre, un clic donne un seul coup. Sinon, garder le bouton enfoncé
 			# viderait l'énergie dans le vide dès qu'un bloc casse.
 			_coup_en_attente = _coup_en_attente and _clic_au_sol
@@ -245,10 +241,6 @@ func _viser() -> Dictionary:
 	var direction: Vector3 = _camera.project_ray_normal(_souris)
 	var bloc: Dictionary = _champ.viser(origine, direction)
 	return bloc if not bloc.is_empty() else _decor.viser_sol(origine, direction)
-
-
-func _montrer_bloc_vise(bloc: Bloc) -> void:
-	_affichage.montrer_bloc_vise(_souris, ceili(bloc.vie / _expedition.puissance()), bloc.pieces_restantes())
 
 
 func _sur_impact() -> void:

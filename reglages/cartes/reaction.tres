@@ -9,5 +9,5 @@ texte = "Un bloc qui casse frappe ses voisins : {v} de dégâts."
 effet = 5
 valeur = 12.0
 rarete = 1
-prix = 18
+prix = 27
 maximum = 1

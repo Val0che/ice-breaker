@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1")
 but = "Récolte un maximum de pièces"
-solidite = 1.0
+solidite = 1.1
 butin = 1.2

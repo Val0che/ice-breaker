@@ -50,7 +50,7 @@ func _sur_clic(fiche: FicheCarte) -> void:
 
 func _actualiser() -> void:
 	for fiche: FicheCarte in _cartes.get_children():
-		fiche.actualiser(_gratuite, _expedition.argent)
+		fiche.actualiser(_gratuite, _expedition.argent, _expedition.prix(fiche.carte))
 	_suite.disabled = _gratuite and _cartes.get_child_count() > 0
 	if not _suite.disabled:
 		_suite.grab_focus()

@@ -9,5 +9,5 @@ texte = "Chaque bloc cassé rend {v} d'énergie."
 effet = 6
 valeur = 2.0
 rarete = 1
-prix = 18
+prix = 27
 maximum = 1
