@@ -13,6 +13,7 @@ uniform vec4 plans[16]; // faces extérieures du bloc
 uniform int nb_plans = 0;
 uniform vec3 couleur : source_color = vec3(0.12, 0.5, 0.95);
 uniform float opacite = 0.55;
+uniform float durete = 0.0; // 0 : glace claire et tendre, 1 : glace sombre prise dans la roche
 uniform vec4 impact = vec4(0.0); // xyz : dernier point frappé, w : éclat qui s'éteint
 uniform float rouge = 0.0; // chaleur dorée qui monte quand le bloc va céder
 
@@ -134,18 +135,24 @@ void fragment() {
 	vec3 fond = vec3(textureLod(ecran, uv + frange, flou).r, textureLod(ecran, uv, flou).g, textureLod(ecran, uv - frange, flou).b);
 	vec3 absorbe = exp(-epais * opacite * (vec3(1.0) - couleur) * vec3(1.3, 1.6, 1.0));
 	vec3 vue = fond * absorbe * 1.25;
+	// Plus la glace est dure, plus elle est sombre et tassée en couches, comme au fond d'un glacier.
+	float or_visible = 1.0 - 0.8 * smoothstep(0.12, 0.5, fond.r - fond.b);
+	float couche = smoothstep(0.3, 0.46, abs(fract(local.y * 3.2 + g1 * 1.6) - 0.5));
+	float tasse = smoothstep(0.0, 0.65, durete);
+	vec3 teinte = couleur * mix(vec3(1.25, 1.15, 1.05), vec3(0.3, 0.37, 0.6), tasse);
+	vue *= mix(1.0, 0.8, tasse * or_visible);
 
 	// Lumière qui se diffuse dans la masse.
 	vec3 monde = (MODEL_MATRIX * vec4(local, 1.0)).xyz;
 	vec3 vl = position_lampe - monde;
 	float chaud = 1.6 * chaleur_lampe / (1.5 + dot(vl, vl) * 0.12);
 	float masse = 1.0 - exp(-epais * (0.35 + opacite * 0.5));
-	float or_visible = 1.0 - 0.8 * smoothstep(0.12, 0.5, fond.r - fond.b);
-	vue += or_visible * couleur * vec3(0.06, 0.07, 0.08) * (1.0 - cassure); // un peu de corps, même là où la glace est mince
-	vue += or_visible * masse * couleur * (0.26 + 0.42 * smoothstep(0.0, 1.6, local.y));
+	vue += or_visible * teinte * vec3(0.06, 0.07, 0.08) * (1.0 - cassure); // un peu de corps, même là où la glace est mince
+	vue += or_visible * masse * teinte * (0.26 + 0.42 * smoothstep(0.0, 1.6, local.y));
 	vue += masse * COULEUR_LAMPE * chaud * 0.5;
 	vec3 blanc = givre(n, monde);
 	vue = mix(vue, blanc * 0.95, clamp(voile, 0.0, 0.6));
+	vue = mix(vue, blanc * 0.55, couche * tasse * 0.3 * or_visible);
 	vue += lueur;
 
 	// Surface : reflets, arêtes givrées, fissures, neige sur le dessus.
@@ -156,6 +163,22 @@ void fragment() {
 	res = mix(res, blanc * 1.35 + vec3(0.06, 0.12, 0.18), clamp(depoli, 0.0, 0.8));
 	float neige = (1.0 - cassure) * smoothstep(0.98, 1.22, normalize(normale_locale).y + (g2 - 0.5) * 0.6 + (g1 - 0.5) * 0.6 + bord * 0.2);
 	res = mix(res, givre(normalize(n + vec3(0.0, 0.6, 0.0)), monde) * 1.5, neige * 0.85);
+	// La roche prise dans la glace : rien sur un bloc tendre, elle monte du pied sur un bloc dur.
+	if (durete > 0.42) {
+		vec3 q = local * 0.42 + 0.5;
+		float r0 = grain(q);
+		float roche = r0 + smoothstep(1.1, 0.0, local.y) * 0.18 + (g2 - 0.5) * 0.07;
+		float seuil = mix(0.78, 0.55, smoothstep(0.42, 1.0, durete));
+		float plaque = smoothstep(seuil, seuil + 0.02, roche);
+		float ombre = smoothstep(seuil - 0.07, seuil, roche) * (1.0 - plaque);
+		// Des facettes : la pente du bruit, taillée en marches.
+		vec3 bosse = r0 - vec3(grain(q + vec3(0.03, 0.0, 0.0)), grain(q + vec3(0.0, 0.03, 0.0)), grain(q + vec3(0.0, 0.0, 0.03)));
+		vec3 nr = normalize(normalize(normale_locale) + floor(bosse * 45.0 + fine * 2.2) * 0.4 + fine * 0.5);
+		vec3 pierre = (givre(nr, monde) + vec3(0.11, 0.115, 0.14)) * mix(vec3(0.6, 0.6, 0.68), vec3(1.1, 1.05, 1.05), smoothstep(0.35, 0.7, g2));
+		// Un peu de givre accroché sur le dessus de la pierre.
+		pierre = mix(pierre, blanc * 1.1, smoothstep(0.75, 1.0, nr.y) * 0.5);
+		res = mix(res * (1.0 - ombre * 0.55), pierre, plaque);
+	}
 	res += halo * vec3(0.35, 0.6, 0.85) * 0.35;
 	res = mix(res, vec3(0.9, 1.05, 1.2) * (0.75 + impact.w), clamp(fissure, 0.0, 1.0) * 0.9);
 

@@ -8,6 +8,9 @@ signal pose_au_sol
 signal casse(centre: Vector3)
 
 const HAUTEUR_CHUTE: float = 5.5
+const VIE_TENDRE: float = 20.0  ## Solidité d'un petit bloc de l'étage 1 : glace toute claire.
+const VIE_DURE: float = 4000.0  ## Solidité d'un gros bloc de l'étage 10 : glace sombre et pleine de roche.
+const DURETE_GRAND_BLOC: float = 0.4
 
 var reglages: ReglagesBloc
 var special: ReglagesSpecial  ## Doré, maudit, ou rien.
@@ -76,6 +79,7 @@ func nouveau(taille: ReglagesBloc, forme: FormeBloc, sol: Vector3, cap: float, r
 	_matiere.set_shader_parameter("plans", plans)
 	_matiere.set_shader_parameter("nb_graines", _forme.morceaux.size())
 	_matiere.set_shader_parameter("couleur", special.couleur if special != null else reglages.couleur)
+	_matiere.set_shader_parameter("durete", durete())
 	_matiere.set_shader_parameter("opacite", special.opacite if special != null else reglages.opacite)
 	_impact = Vector4.ZERO
 	_chaleur = 0.0
@@ -184,6 +188,13 @@ func encaisser(point: Vector3, degats: float, direction: Vector3, force: int = 1
 		return true
 	_perdre_morceaux(ici, part_usee)
 	return false
+
+
+## De 0 (tendre) à 1 (très dur), pour l'aspect seulement. Deux blocs qui se ressemblent sont aussi solides l'un que l'autre.
+func durete() -> float:
+	var d: float = clampf(log(vie_max / VIE_TENDRE) / log(VIE_DURE / VIE_TENDRE), 0.0, 1.0)
+	# Dans le grand bloc, il faut voir qui est enfermé.
+	return minf(d, DURETE_GRAND_BLOC) if reglages.pieces_au_bord else d
 
 
 ## Vrai tant qu'il n'a rien reçu.
