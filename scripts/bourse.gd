@@ -34,12 +34,17 @@ func montrer_poche(expedition: Expedition, manches_restantes: int) -> void:
 	_texte_cagnotte.add_theme_font_size_override("font_size", 22)
 	_ligne_poche.show()
 	_detail.show()
-	_texte_poche.text = "%d / %d $" % [expedition.argent, expedition.facture()]
-	_texte_poche.modulate = Affichage.OR if expedition.argent >= expedition.facture() else Affichage.BLANC
-	match manches_restantes:
-		0: _detail.text = "bois du feu à payer"
-		1: _detail.text = "bois du feu, à la fin de la manche"
-		_: _detail.text = "bois du feu, dans %d manches" % manches_restantes
+	if expedition.plus_de_facture():
+		_texte_poche.text = "%d $" % expedition.argent
+		_texte_poche.modulate = Affichage.OR
+		_detail.text = "plus de bois à payer"
+	else:
+		_texte_poche.text = "%d / %d $" % [expedition.argent, expedition.facture()]
+		_texte_poche.modulate = Affichage.OR if expedition.argent >= expedition.facture() else Affichage.BLANC
+		match manches_restantes:
+			0: _detail.text = "bois du feu à payer"
+			1: _detail.text = "bois du feu, à la fin de la manche"
+			_: _detail.text = "bois du feu, dans %d manches" % manches_restantes
 	if expedition.argent != _poche and _poche >= 0:
 		_rebondir()
 	_poche = expedition.argent

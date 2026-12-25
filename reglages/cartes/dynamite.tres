@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Dynamite"
+texte = "Tous les 10 blocs cassés, tout explose autour : {v} fois ta puissance."
+effet = 13
+valeur = 5.0
+rarete = 2
+des_etage = 4
+prix = 36
+maximum = 2

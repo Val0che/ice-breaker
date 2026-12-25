@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Sang froid"
+texte = "Les blocs maudits ne te coûtent plus d'énergie."
+effet = 14
+valeur = 1.0
+rarete = 1
+des_etage = 4
+prix = 24
+maximum = 1

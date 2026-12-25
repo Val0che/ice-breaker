@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesEtage" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_etage.gd" id="1"]
+[ext_resource type="Resource" path="res://reglages/aventuriers/coeur.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+but = "Brise le cœur du glacier"
+solidite = 32.0
+froid = 2.0
+butin = 1.5
+valeur_piece = 2
+prix_cartes = 9.0
+captif = ExtResource("2")

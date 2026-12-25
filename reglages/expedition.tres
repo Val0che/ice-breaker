@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ReglagesExpedition" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="ReglagesExpedition" format=3]
 
 [ext_resource type="Script" path="res://scripts/reglages_expedition.gd" id="1"]
 [ext_resource type="Resource" path="res://reglages/etages/etage_1.tres" id="2"]
@@ -17,14 +17,41 @@
 [ext_resource type="Resource" path="res://reglages/outils/3_piolet.tres" id="15"]
 [ext_resource type="Resource" path="res://reglages/outils/4_masse.tres" id="16"]
 [ext_resource type="Resource" path="res://reglages/outils/5_marteau_piqueur.tres" id="17"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_4.tres" id="e0"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_5.tres" id="e1"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_6.tres" id="e2"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_7.tres" id="e3"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_8.tres" id="e4"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_9.tres" id="e5"]
+[ext_resource type="Resource" path="res://reglages/etages/etage_10.tres" id="e6"]
+[ext_resource type="Resource" path="res://reglages/cartes/main_rapide.tres" id="c0"]
+[ext_resource type="Resource" path="res://reglages/cartes/large_frappe.tres" id="c1"]
+[ext_resource type="Resource" path="res://reglages/cartes/point_faible.tres" id="c2"]
+[ext_resource type="Resource" path="res://reglages/cartes/dernier_souffle.tres" id="c3"]
+[ext_resource type="Resource" path="res://reglages/cartes/esprit_equipe.tres" id="c4"]
+[ext_resource type="Resource" path="res://reglages/cartes/dynamite.tres" id="c5"]
+[ext_resource type="Resource" path="res://reglages/cartes/sang_froid.tres" id="c6"]
+[ext_resource type="Resource" path="res://reglages/cartes/outil_dore.tres" id="c7"]
+[ext_resource type="Resource" path="res://reglages/cartes/echo.tres" id="c8"]
+[ext_resource type="Resource" path="res://reglages/cartes/loup_solitaire.tres" id="c9"]
+[ext_resource type="Resource" path="res://reglages/cartes/pluie_de_glace.tres" id="c10"]
+[ext_resource type="Resource" path="res://reglages/cartes/filon.tres" id="c11"]
+[ext_resource type="Resource" path="res://reglages/meteos/blizzard.tres" id="m0"]
+[ext_resource type="Resource" path="res://reglages/meteos/glace_dure.tres" id="m1"]
+[ext_resource type="Resource" path="res://reglages/meteos/nuit_noire.tres" id="m2"]
+[ext_resource type="Resource" path="res://reglages/meteos/blocs_maudits.tres" id="m3"]
+[ext_resource type="Resource" path="res://reglages/blocs_speciaux/dore.tres" id="b0"]
+[ext_resource type="Resource" path="res://reglages/blocs_speciaux/maudit.tres" id="b1"]
 
 [resource]
 script = ExtResource("1")
-etages = [ExtResource("2"), ExtResource("3"), ExtResource("4")]
-factures = Array[int]([200])
+etages = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6")]
+factures = Array[int]([200, 450, 1200])
 manches_par_facture = 3
-cartes = [ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")]
+cartes = [ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5"), ExtResource("c6"), ExtResource("c7"), ExtResource("c8"), ExtResource("c9"), ExtResource("c10"), ExtResource("c11")]
 choix = 3
 hausse_par_achat = 8
 rayon_reaction = 2.9
+meteos = [ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3")]
+speciaux = [ExtResource("b0"), ExtResource("b1")]
 outils = [ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")]

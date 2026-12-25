@@ -19,6 +19,7 @@ var _leve: float = 1.0  ## 1 = levé, 0 = planté
 var _leve_depart: float = 1.0
 var _tremble: float = 0.0
 var _outil: ReglagesOutil
+var _vitesse: float = 1.0  ## La carte Main rapide accélère tout le geste.
 var _modele: ModeleOutil
 
 
@@ -33,6 +34,11 @@ func prendre(outil: ReglagesOutil) -> void:
 	_etat = Etat.REPOS
 	_leve = 1.0
 	_depuis_coup = 10.0
+
+
+## « cadence » : secondes entre deux coups, cartes comprises.
+func regler_cadence(cadence: float) -> void:
+	_vitesse = _outil.cadence / cadence
 
 
 func viser(point: Vector3) -> void:
@@ -58,6 +64,7 @@ func secouer(force: float) -> void:
 func _process(delta: float) -> void:
 	if _outil == null:
 		return
+	delta *= _vitesse
 	_temps += delta
 	_depuis_coup += delta
 	match _etat:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReglagesCarte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_carte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Pluie de glace"
+texte = "Deux fois plus de gros blocs, mais 20 % d'énergie en moins."
+effet = 18
+valeur = 1.0
+rarete = 2
+des_etage = 4
+prix = 30
+maximum = 1

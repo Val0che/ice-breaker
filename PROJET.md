@@ -1,9 +1,8 @@
 # Ice Breaker
 
-**Étape en cours : 3. Une expédition de 3 étages, 8 cartes, un aventurier, et le magasin d'outils.** (Étapes 1 et 2 validées par Valentin le 23 décembre 2026.)
+**Étape en cours : 4. Les 10 étages, toutes les cartes et la météo.** (Étapes 1 à 3 validées par Valentin, la difficulté des étages 1 à 3 le 25 décembre 2026.)
 
-**Prochaine action : Valentin essaie la version plus difficile avec le maillet.** Les premiers joueurs ont aimé le jeu (24 décembre 2026). Une fois la difficulté validée, on passe à l'étape 4.
-On ne passe pas à l'étape 4 (10 étages, toutes les cartes, météo) avant son accord.
+**Prochaine action : Valentin joue la version à 10 étages.** On ne passe pas à l'étape 5 (musique, réglages) avant son accord.
 
 ## Lancer le jeu
 
@@ -17,8 +16,10 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `reglages/outils/` : un fichier par outil. Prix, puissance, critique, rythme, rebond, secousses, éclats, fissures, sons.
 - `reglages/cartes/` : un fichier par carte. Valeur, prix, rareté, maximum. Le texte suit la valeur tout seul.
 - `reglages/expedition.tres` : prix du bois du feu, cartes proposées, liste des étages.
-- `reglages/etages/` : un fichier par étage. Solidité, richesse des blocs, aventurier gelé.
-- `reglages/aventuriers/chevalier.tres` : vitesse à laquelle la glace se referme, énergie rendue, force du chevalier.
+- `reglages/etages/` : un fichier par étage. Solidité, froid, richesse des blocs, valeur d'une pièce, prix des cartes, chance de météo, aventurier gelé.
+- `reglages/aventuriers/` : un fichier par aventurier, plus le cœur du glacier. Vitesse à laquelle la glace se referme, énergie rendue, force, arme.
+- `reglages/meteos/` : un fichier par météo. Froid, solidité, lumière, vent.
+- `reglages/blocs_speciaux/` : les blocs dorés et maudits. Chance, solidité, valeur, énergie perdue.
 - `reglages/manche.tres` : énergie, coût d'un coup, coût d'un coup par terre, froid.
 - `reglages/blocs/` : un fichier par taille (petit, moyen, gros, géant). Solidité, pièces, chance d'apparaître, forme, couleur.
 - `reglages/banquise.tres` : comment la glace bouge sur l'eau. « Force » règle tout d'un coup, 0 l'arrête.
@@ -26,6 +27,22 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 - `scenes/champ.tscn` : les 10 places où tombent les blocs. On peut les déplacer à la souris.
 
 ## Décisions prises
+
+### Étape 4
+
+- **Une expédition compte 10 étages.** Étages 3, 6 et 9 : libérer le chevalier, la magicienne, le montagnard. Étage 10 : briser le cœur du glacier.
+- Bois à payer après les étages 3, 6 et 9 : 200, 450 puis 1 200 $. Rien à payer à l'étage 10.
+- *À confirmer par Valentin* : rater le cœur du glacier termine l'expédition sans victoire, mais on garde tout l'argent gagné. Et la cagnotte remplace toujours les braises.
+- **Les étages 1 à 3 n'ont pas changé**, puisque Valentin a validé leur difficulté. Les 12 nouvelles cartes, les blocs dorés et maudits et la météo n'arrivent qu'à partir de l'étage 4.
+- Les aventuriers libérés restent jusqu'à la fin de l'expédition. Ils attendent notre premier coup pour commencer. S'il y a un grand bloc, ils tapent dessus.
+- Chevalier : un bloc à la fois. Magicienne : un éclair qui touche 4 blocs, sans bouger. Montagnard : un choc qui touche aussi les blocs voisins. Leur force monte avec la solidité de l'étage.
+- Météo (6 fois sur 10 aux étages 4, 5, 7 et 8), annoncée pendant le choix des cartes : blizzard, glace dure, nuit noire, lune maudite.
+- Bloc doré : pièces qui valent 3 fois plus. Bloc maudit (violet) : pareil, mais il coûte 5 d'énergie.
+- La hausse du prix des cartes (+8 $ par achat) repart à zéro après chaque facture. En échange, les cartes coûtent de 2 fois (étage 4) à 9 fois (étage 10) leur prix de base.
+- Deux cartes du prototype adaptées : « Piolet doré » devient « Outil doré » (+1 par tranche de 100 $ en poche), et « Pluie de glace » double la chance des gros blocs, car les places sont fixes.
+- L'archère du pack KayKit n'est pas utilisée : 3 aventuriers suffisent pour 10 étages.
+- **Outils plus chers** (demande de Valentin, 25 décembre 2026 : le marteau après 5 ou 6 expéditions) : marteau 1 500 $, piolet 3 000 $, masse 8 000 $, marteau-piqueur 18 000 $. Calculé avec 22 expéditions du robot au maillet : le marteau s'achète après 5 expéditions en médiane, de 2 à 8 selon la chance. Le piolet demande environ 7 expéditions au marteau. Les deux derniers prix sont estimés.
+- Mesuré par le robot qui achète toutes les cartes (peu de parties, donc un ordre de grandeur) : maillet, 4 expéditions sur 22 passent l'étage 3 ; marteau, 5 sur 14 ; piolet, 7 sur 7, et 1 victoire ; masse, 2 sur 5 arrivent au cœur, sans victoire. Marteau-piqueur pas remesuré avec les derniers réglages.
 
 ### Étape 3
 
@@ -107,7 +124,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | Fichier | Ce qu'il fait |
 |---|---|
 | `principal.gd` | Enchaîne accueil, magasin, manches et cartes, et relie la souris, le piolet, les blocs, les effets et les sons. |
-| `expedition.gd` | Tient l'étage, l'argent, la facture et les cartes, et calcule ce qu'elles changent. |
+| `expedition.gd` | Tient l'étage, la météo, l'argent, la facture, l'équipe et les cartes, et calcule ce qu'elles changent. |
 | `sauvegarde.gd` | Garde la cagnotte, les outils et le record d'une partie à l'autre. |
 | `panneau.gd` | Ce que les écrans entre deux manches ont en commun : apparaître, puis accepter les clics. |
 | `accueil.gd` | L'écran d'accueil : le titre et le menu. |
@@ -118,8 +135,11 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `voile.gd` | Le fondu au noir quand on change de lieu. |
 | `choix_cartes.gd`, `fiche_carte.gd` | Le choix entre deux étages, et une carte à l'écran. |
 | `icone_carte.gd` | Dessine le symbole de chaque carte. |
-| `bilan.gd` | La fin de l'expédition : facture, chevalier, cagnotte. |
-| `aventurier.gd` | Le chevalier : figé dans la glace, puis il bondit de bloc en bloc et frappe. |
+| `bilan.gd` | La fin de l'expédition : victoire ou non, équipe, cagnotte. |
+| `aventurier.gd` | Un aventurier : figé dans la glace, puis libre. Il frappe avec son arme. |
+| `equipe.gd` | Réunit les aventuriers libérés, et celui qui est encore gelé. |
+| `eclair.gd` | Dessine l'éclair de la magicienne. |
+| `coeur.gd` | Fait battre le cœur du glacier. |
 | `manche.gd` | Tient les règles d'une manche : énergie, froid, fin. |
 | `champ.gd` | Choisit la taille des blocs, les fait tomber et trouve celui qu'on vise. |
 | `banquise.gd` | Fait pencher et flotter la plaque de glace, avec tout ce qui est posé dessus. |
@@ -139,7 +159,7 @@ Double-clic sur le fichier dans Godot, les chiffres apparaissent à droite.
 | `decor.gd` | Forme la neige, trouve où l'on tape par terre, y laisse une marque, et fait faiblir le feu avec l'énergie. |
 | `feu.gd` | Le feu de bois : flammes, braises, étincelles et crépitement. |
 | `qualite_auto.gd` | Baisse la finesse de l'image si l'ordinateur peine, et la remonte ensuite. |
-| `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd`, `reglages_banquise.gd` | Listent les réglages visibles dans l'éditeur. |
+| `reglages_expedition.gd`, `reglages_etage.gd`, `reglages_carte.gd`, `reglages_meteo.gd`, `reglages_special.gd`, `reglages_outil.gd`, `reglages_aventurier.gd`, `reglages_manche.gd`, `reglages_bloc.gd`, `reglages_frappe.gd`, `reglages_vue.gd`, `reglages_banquise.gd` | Listent les réglages visibles dans l'éditeur. |
 
 `outils/fabrique_sons.py` fabrique les sons. `outils/allege_personnage.py` retire d'un personnage KayKit les animations inutiles. Le jeu n'a besoin d'aucun des deux pour tourner.
 

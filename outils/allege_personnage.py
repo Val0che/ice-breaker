@@ -1,9 +1,13 @@
 """Allège un personnage KayKit : garde seulement les animations et les accessoires utiles.
-Lancer : python3 outils/allege_personnage.py Knight.glb personnages/chevalier.glb"""
+Lancer : python3 outils/allege_personnage.py Knight.glb personnages/chevalier.glb
+         python3 outils/allege_personnage.py Mage.glb personnages/magicienne.glb Spellcast_Shoot
+         python3 outils/allege_personnage.py Barbarian.glb personnages/montagnard.glb 2H_Melee_Attack_Chop
+Le dernier mot est le geste d'attaque à garder."""
 import json, struct, sys
 
-ANIMATIONS = {"Idle", "Cheer", "Running_A", "1H_Melee_Attack_Chop"}
-ACCESSOIRES_RETIRES = {"1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield", "2H_Sword"}
+ANIMATIONS = {"Idle", "Cheer", "Running_A", sys.argv[3] if len(sys.argv) > 3 else "1H_Melee_Attack_Chop"}
+ACCESSOIRES_RETIRES = {"1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield", "2H_Sword",
+    "Spellbook", "Spellbook_open", "1H_Wand", "1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "Mug"}
 
 d = open(sys.argv[1], "rb").read()
 n = struct.unpack("<I", d[12:16])[0]

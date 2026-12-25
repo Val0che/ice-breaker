@@ -64,10 +64,7 @@ func remplir() -> void:
 	for i: int in _places.size():
 		if _fermees[i]:
 			continue
-		var choix: int = _choisir(_places[i].taille_max)
-		if i == elue:
-			choix = maxi(choix, _plus_grosse(GROS))
-		_poser(i, choix)
+		_poser(i, GROS if i == elue else 0)
 	_ouvert = true
 
 
@@ -114,7 +111,7 @@ func _poser_captif() -> void:
 	for i: int in _places.size():
 		_fermees[i] = _places[i].position.distance_to(_place_captif.position) < PLACE_CAPTIF
 	var pieces: int = roundi(qui.bloc.pieces * expedition.butin())
-	captif.nouveau(qui.bloc, _nouvelle_forme(qui.bloc), _place_captif.position, 0.12, 0.5, qui.bloc.vie, pieces)
+	captif.nouveau(qui.bloc, _nouvelle_forme(qui.bloc), _place_captif.position, 0.12, 0.5, qui.bloc.vie, pieces, expedition.etage().valeur_piece)
 	captif.attente_regel = qui.attente_regel
 	captif.regel = qui.regel
 
@@ -152,12 +149,16 @@ func _process(delta: float) -> void:
 		if _ouvert and not _fermees[i] and blocs[i].casse_fini():
 			_attentes[i] -= delta
 			if _attentes[i] <= 0.0:
-				_poser(i, _choisir(_places[i].taille_max))
+				_poser(i)
 	_envoyer_ombres()
 
 
-func _poser(i: int, taille: int) -> void:
+## Fait tomber un nouveau bloc à cette place, d'au moins « taille_min » si l'outil est assez fort.
+func _poser(i: int, taille_min: int = 0) -> void:
 	_liberer(i)
+	var genre: ReglagesSpecial = _tirer_special()
+	var plus: float = genre.solidite if genre != null else 1.0
+	var taille: int = maxi(_choisir(_places[i].taille_max, plus), _plus_grosse(taille_min, plus))
 	var reglages: ReglagesBloc = manche.tailles[taille]
 	var libres: Array = _reserve[reglages]
 	var forme: FormeBloc
@@ -170,7 +171,8 @@ func _poser(i: int, taille: int) -> void:
 	# Un reste de pièce devient une chance d'en avoir une de plus.
 	var pieces: int = floori(reglages.pieces * expedition.butin() + _hasard.randf())
 	blocs[i].nouveau(reglages, forme, ou, _hasard.randf_range(-0.35, 0.35), _attentes[i],
-		reglages.vie * expedition.etage().solidite, pieces)
+		reglages.vie * expedition.solidite() * plus, pieces,
+		expedition.etage().valeur_piece * (genre.valeur if genre != null else 1), genre)
 	_attentes[i] = frappe.attente_nouveau_bloc
 
 
@@ -185,25 +187,40 @@ func _nouvelle_forme(taille: ReglagesBloc) -> FormeBloc:
 
 
 ## La plus grosse taille permise, sans dépasser « limite ».
-func _plus_grosse(limite: int) -> int:
+func _plus_grosse(limite: int, plus: float) -> int:
 	for k: int in range(mini(limite, manche.tailles.size() - 1), 0, -1):
-		if expedition.bloc_permis(manche.tailles[k]):
+		if expedition.bloc_permis(manche.tailles[k], plus):
 			return k
 	return 0
 
 
-func _choisir(taille_max: int) -> int:
+## Doré, maudit, ou rien.
+func _tirer_special() -> ReglagesSpecial:
+	var tirage: float = _hasard.randf()
+	for genre: ReglagesSpecial in expedition.reglages.speciaux:
+		tirage -= expedition.chance_special(genre)
+		if tirage < 0.0:
+			return genre
+	return null
+
+
+## La chance d'une taille. Pluie de glace double celle des gros.
+func _chance(k: int) -> float:
+	return manche.tailles[k].chance * (1.0 + (expedition.total(ReglagesCarte.Effet.GROS_BLOCS) if k >= GROS else 0.0))
+
+
+func _choisir(taille_max: int, plus: float) -> int:
 	var total: float = 0.0
-	for taille: ReglagesBloc in manche.tailles:
-		total += taille.chance
+	for k: int in manche.tailles.size():
+		total += _chance(k)
 	var tirage: float = _hasard.randf() * total
 	var choix: int = 0
 	for k: int in manche.tailles.size():
-		tirage -= manche.tailles[k].chance
+		tirage -= _chance(k)
 		if tirage <= 0.0:
 			choix = k
 			break
-	return _plus_grosse(mini(choix, taille_max))
+	return _plus_grosse(mini(choix, taille_max), plus)
 
 
 ## Dit au lac où sont les blocs, pour qu'il dessine leur ombre et leur lueur.

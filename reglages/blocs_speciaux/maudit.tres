@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReglagesSpecial" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages_special.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nom = "Maudit"
+des_etage = 4
+chance = 0.06
+solidite = 1.2
+valeur = 3
+cout_energie = 5.0
+maudit = true
+couleur = Color(0.6, 0.22, 1, 1)
+opacite = 0.8

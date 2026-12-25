@@ -17,6 +17,7 @@ const GAMME: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 @export var froid: AudioStream
 @export var vent: AudioStream
 
+var _fond: AudioStreamPlayer
 var _lecteurs: Array[AudioStreamPlayer] = []
 var _suivant: int = 0
 var _dernier_coup: int = -1
@@ -28,11 +29,17 @@ func _ready() -> void:
 		var l := AudioStreamPlayer.new()
 		add_child(l)
 		_lecteurs.append(l)
-	var fond := AudioStreamPlayer.new()
-	fond.stream = vent
-	fond.volume_db = -20.0
-	add_child(fond)
-	fond.play()
+	_fond = AudioStreamPlayer.new()
+	_fond.stream = vent
+	add_child(_fond)
+	souffler(1.0)
+	_fond.play()
+
+
+## Le vent de fond. 1 = calme.
+func souffler(force: float) -> void:
+	_fond.volume_db = -20.0 + linear_to_db(force) * 0.7
+	_fond.pitch_scale = lerpf(1.0, 1.25, clampf((force - 1.0) / 4.0, 0.0, 1.0))
 
 
 ## Le coup monte dans les aigus à mesure que le bloc est près de casser. Un petit bloc sonne plus aigu.
@@ -91,6 +98,24 @@ func arrivee_bloc(ampleur: float) -> void:
 func reaction(rang: int) -> void:
 	var demi_tons: int = GAMME[mini(rang, GAMME.size() - 1)]
 	_jouer(carillon, -9.0, pow(2.0, (demi_tons - 3) / 12.0))
+
+
+## Dynamite et séisme : un choc très grave.
+func explosion() -> void:
+	_jouer(casses.pick_random(), 0.0, randf_range(0.5, 0.58))
+	_jouer(arrivee, -2.0, 0.6)
+
+
+func eclair() -> void:
+	_jouer(critique, -9.0, randf_range(1.5, 1.7))
+
+
+func tresor() -> void:
+	_jouer(gagne, -9.0, 1.5)
+
+
+func maudit() -> void:
+	_jouer(froid, -9.0, 1.4)
 
 
 func facture_couverte() -> void:

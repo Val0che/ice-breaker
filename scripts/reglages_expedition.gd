@@ -14,10 +14,16 @@ extends Resource
 @export var cartes: Array[ReglagesCarte] = []
 ## Combien de cartes on propose entre deux étages.
 @export_range(1, 5) var choix: int = 3
-## Chaque carte payée ajoute autant de $ au prix des suivantes, jusqu'à la fin de l'expédition.
+## Chaque carte payée ajoute autant de $ au prix des suivantes. Payer le bois remet la hausse à zéro.
 @export_range(0, 50) var hausse_par_achat: int = 0
 ## Jusqu'où une Réaction en chaîne touche les blocs voisins, en mètres.
 @export_range(1.0, 6.0) var rayon_reaction: float = 2.9
+
+@export_group("Surprises")
+## Une seule à la fois, tirée au hasard selon la « chance_meteo » de l'étage.
+@export var meteos: Array[ReglagesMeteo] = []
+## Les blocs dorés et maudits.
+@export var speciaux: Array[ReglagesSpecial] = []
 
 @export_group("Magasin")
 ## Du premier outil au meilleur. Le premier est offert.

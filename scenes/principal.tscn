@@ -20,7 +20,7 @@
 
 [ext_resource type="Script" path="res://scripts/expedition.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/sauvegarde.gd" id="19"]
-[ext_resource type="Script" path="res://scripts/aventurier.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/equipe.gd" id="20"]
 [ext_resource type="Resource" path="res://reglages/expedition.tres" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/magasin.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/choix_cartes.tscn" id="23"]
@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://scenes/atelier.tscn" id="30"]
 [ext_resource type="Script" path="res://scripts/voile.gd" id="31"]
 [ext_resource type="PackedScene" path="res://scenes/pause.tscn" id="32"]
+[ext_resource type="Script" path="res://scripts/eclair.gd" id="33"]
 
 [sub_resource type="FastNoiseLite" id="n"]
 seed = 9
@@ -55,6 +56,12 @@ shader_parameter/bruit = SubResource("nt")
 
 [sub_resource type="PlaneMesh" id="mer"]
 size = Vector2(400, 400)
+
+[sub_resource type="StandardMaterial3D" id="foudre"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1.4, 2.2, 3, 1)
 
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
@@ -87,7 +94,7 @@ reglages = ExtResource("15")
 [node name="Champ" parent="Banquise" node_paths=PackedStringArray("expedition") instance=ExtResource("4")]
 expedition = NodePath("../../Expedition")
 
-[node name="Aventurier" type="Node3D" parent="Banquise" node_paths=PackedStringArray("champ")]
+[node name="Equipe" type="Node3D" parent="Banquise" node_paths=PackedStringArray("champ")]
 script = ExtResource("20")
 champ = NodePath("../Champ")
 
@@ -110,6 +117,11 @@ material_override = ExtResource("12")
 script = ExtResource("11")
 
 [node name="Effets" parent="Banquise" instance=ExtResource("6")]
+
+[node name="Eclair" type="MeshInstance3D" parent="Banquise"]
+material_override = SubResource("foudre")
+cast_shadow = 0
+script = ExtResource("33")
 
 [node name="Affichage" parent="." instance=ExtResource("16")]
 

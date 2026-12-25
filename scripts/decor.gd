@@ -3,6 +3,7 @@ extends Node3D
 ## Le lieu : le sol (glace et neige de la banquise), les marques qu'on y laisse, et le feu de bois, qui faiblit avec l'énergie.
 
 const MARQUES: int = 12  ## Autant que dans lac.gdshader.
+const FLOCONS: int = 300
 const DUREE_MARQUE: float = 6.0
 const BORD_GLACE: float = 1.36  ## Sous la neige, la glace continue jusque-là.
 const BORD_EAU: float = 1.42  ## Là où la banquise s'arrête.
@@ -23,6 +24,9 @@ var _bruit := FastNoiseLite.new()
 
 @onready var _lampe: OmniLight3D = $Lampe
 @onready var _feu: Feu = $Feu
+@onready var _flocons: CPUParticles3D = $Neige
+@onready var _air: Environment = ($Ciel as WorldEnvironment).environment
+@onready var _exposition: float = _air.tonemap_exposure
 @onready var _energie: float = _lampe.light_energy
 
 
@@ -48,6 +52,18 @@ func _process(delta: float) -> void:
 	for i: int in MARQUES:
 		_marques[i].z = maxf(_marques[i].z - delta / DUREE_MARQUE, 0.0)
 	matiere_lac.set_shader_parameter("marques", _marques)
+
+
+## Change la lumière et le vent. Vide = temps calme.
+func meteo(m: ReglagesMeteo) -> void:
+	var lumiere: float = m.lumiere if m != null else 1.0
+	var vent: float = m.vent if m != null else 1.0
+	create_tween().tween_property(_air, "tonemap_exposure", _exposition * lumiere, 0.8)
+	_flocons.speed_scale = vent
+	_flocons.direction = Vector3(-0.4 * vent, -1.0, 0.0)
+	var nombre: int = roundi(FLOCONS * minf(vent, 3.0))
+	if _flocons.amount != nombre:
+		_flocons.amount = nombre
 
 
 ## Où le regard touche le sol : {"point", "normale", "neige"}, ou {} s'il part trop loin.

@@ -11,6 +11,7 @@ var _expedition: Expedition
 var _gratuite: bool = true
 
 @onready var _titre: Label = %Titre
+@onready var _suivant: Label = %Suivant
 @onready var _cartes: HBoxContainer = %Cartes
 @onready var _suite: Button = %Suite
 
@@ -27,6 +28,9 @@ func proposer(expedition: Expedition, gagne: int) -> void:
 	_gratuite = true
 	_titre.text = "Étage %d : +%d $" % [expedition.numero, gagne]
 	_suite.text = "Étage %d" % (expedition.numero + 1)
+	_suivant.text = "Ensuite : %s" % expedition.etage_suivant().but.to_lower()
+	if expedition.prochaine_meteo != null:
+		_suivant.text = "Ensuite : %s. %s" % [expedition.prochaine_meteo.nom.to_lower(), expedition.prochaine_meteo.texte]
 	for enfant: Node in _cartes.get_children():
 		_cartes.remove_child(enfant)
 		enfant.queue_free()
