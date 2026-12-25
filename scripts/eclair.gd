@@ -7,13 +7,12 @@ const DUREE: float = 0.22
 const CRANS: int = 7
 
 var _reste: float = 0.0
-var _trace := ImmediateMesh.new()
 
+@onready var _trace: ImmediateMesh = mesh
 @onready var _matiere: StandardMaterial3D = material_override
 
 
 func _ready() -> void:
-	mesh = _trace
 	hide()
 
 

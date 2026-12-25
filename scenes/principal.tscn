@@ -63,6 +63,8 @@ cull_mode = 2
 shading_mode = 0
 albedo_color = Color(1.4, 2.2, 3, 1)
 
+[sub_resource type="ImmediateMesh" id="trait"]
+
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
 frappe = ExtResource("2")
@@ -121,6 +123,7 @@ script = ExtResource("11")
 [node name="Eclair" type="MeshInstance3D" parent="Banquise"]
 material_override = SubResource("foudre")
 cast_shadow = 0
+mesh = SubResource("trait")
 script = ExtResource("33")
 
 [node name="Affichage" parent="." instance=ExtResource("16")]
